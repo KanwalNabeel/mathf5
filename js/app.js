@@ -71,7 +71,7 @@
 
   const home = () => {
     const last = store.last && M.topics[store.last];
-    show(`${M.story.html({ title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `${last ? `<a class="btn" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : '<a class="btn" href="#content">Start learning</a>'}<a class="btn ghost" href="#about">About Mathf5</a>` })}
+    show(`${M.story.html({ title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `${last ? `<a class="btn" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : '<a class="btn" href="#content">Start learning</a>'}`, cta: '<a class="btn" href="#content">Start learning</a>' })}
     ${reel()}${progressBand()}
     <section class="how"><h2>How a topic works</h2><ol>${[['Watch', 'A lesson plays the idea, one step at a time.'], ['Explore', 'Try it yourself with sliders, shapes or a worked example.'], ['Practise', 'Answer as many questions as you like, with hints and instant marking.']].map(([t, d], i) => `<li><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     ${aboutBand()}`, 'home');
@@ -257,7 +257,7 @@
     let armed = false; $('#rst').onclick = () => { if (!armed) { armed = true; $('#rst').textContent = 'Tap again to confirm'; setTimeout(() => { armed = false; const b = $('#rst'); if (b) b.textContent = 'Reset all progress'; }, 4000); return; } try { localStorage.removeItem(KEY); } catch (e) { } store = {}; load(); progress(); say('Progress reset.'); };
   };
 
-  M.fx.venom($('.top .start'));
+  if ($('.top .start')) M.fx.venom($('.top .start'));
 
   /* ---------- router ---------- */
   const route = () => {
