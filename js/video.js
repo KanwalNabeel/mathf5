@@ -58,51 +58,137 @@
     return sc;
   };
 
+  /* ---------- read-aloud: pick the best English voice the device has, and speak in short pieces ---------- */
+  const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  let voice = null;
+  const pickVoice = () => {
+    if (!canSpeak) return;
+    const all = speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); if (!all.length) return;
+    const prefs = [/Google UK English Female/i, /Samantha/i, /Microsoft (Aria|Jenny|Sonia|Libby|Ryan)/i, /Serena|Karen|Daniel|Moira|Tessa/i, /Natural|Neural|Premium|Enhanced/i, /Google US English/i, /en[-_](GB|US|AU|IN)/i];
+    for (const re of prefs) { const v = all.find(x => re.test(x.name) || re.test(x.lang)); if (v) { voice = v; return; } }
+    voice = all[0];
+  };
+  if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { } }
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
   M.player = (el, scenes) => {
-    let i = 0, playing = true, timer = null, token = 0;
-    let narrate = lsGet('mathly.voice') === '1', speed = +lsGet('mathly.speed') || 1;
-    const chapters = [...new Set(scenes.map(s => s.ch))];
+    let i = 0, playing = true, timer = null, token = 0, blocked = false, started = false, seeking = false, layer = null, capH = 0;
+    const stored = lsGet('mathly.voice');
+    let narrate = canSpeak && stored !== '0', speed = +lsGet('mathly.speed') || 1;
+    const N = scenes.length, chapters = [...new Set(scenes.map(s => s.ch))];
     const length = s => Math.max(6000, plain(s.say).length * 105 + (s.extra || 0)) / speed;
     const mins = () => Math.max(1, Math.round(scenes.reduce((a, s) => a + length(s), 0) / 60000));
+    const firstOf = c => scenes.findIndex(s => s.ch === c);
+    const ticks = chapters.slice(1).map(c => `<u style="left:${(firstOf(c) / N * 100).toFixed(2)}%"></u>`).join('');
     el.innerHTML = `<div class="vid"><div class="vid-screen"><div class="vid-tag"></div><div class="vid-stage"></div><div class="vid-cap" aria-live="polite"></div></div>
-      <div class="track" aria-hidden="true"><i></i></div>
+      <div class="vid-seek" role="slider" tabindex="0" aria-label="Video position. Use the arrow keys to move through the lesson." aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="1"><div class="track"><i></i>${ticks}</div><span class="thumb"></span><span class="tip" aria-hidden="true"></span></div>
       <div class="vid-bar"><button class="vb prev" aria-label="Previous step">⏮</button><button class="vb play" aria-label="Pause">⏸</button><button class="vb next" aria-label="Next step">⏭</button><span class="vid-n"></span>
       <label class="vspeed">Speed <select aria-label="Playback speed">${[[0.75, 'Slower'], [1, 'Normal'], [1.25, 'Faster'], [1.5, 'Fastest']].map(([v, n]) => `<option value="${v}" ${v === speed ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <button class="vb snd" aria-label="Read aloud" aria-pressed="${narrate}">${narrate ? '🔊' : '🔇'}</button><button class="vb redo" aria-label="Replay from the start">⟲</button>${document.fullscreenEnabled ? '<button class="vb full" aria-label="Full screen">⛶</button>' : ''}</div></div>
+      ${canSpeak ? `<button class="vb snd" aria-label="Voice" aria-pressed="${narrate}" title="Voice on or off">${narrate ? '🔊' : '🔇'}</button>` : ''}<button class="vb redo" aria-label="Replay from the start">⟲</button>${document.fullscreenEnabled ? '<button class="vb full" aria-label="Full screen">⛶</button>' : ''}</div></div>
       <div class="vchapters">${chapters.map(c => `<button data-ch="${c}">${c}</button>`).join('')}</div>`;
-    const $ = s => el.querySelector(s), stage = $('.vid-stage'), cap = $('.vid-cap'), bar = $('.track i'), play = $('.play');
-    const hush = () => { try { speechSynthesis.cancel(); } catch (e) { } };
+    const $ = s => el.querySelector(s), stage = $('.vid-stage'), cap = $('.vid-cap'), bar = $('.track i'), play = $('.play'), seek = $('.vid-seek'), thumb = $('.thumb'), tip = $('.tip'), screen = $('.vid-screen');
+    const hush = () => { try { if (canSpeak) speechSynthesis.cancel(); } catch (e) { } };
     const stop = () => { token++; clearTimeout(timer); timer = null; };
     const setPlaying = on => { playing = on; play.textContent = on ? '⏸' : '▶'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
-    const advance = () => { if (!el.isConnected) return hush(); if (i < scenes.length - 1) show(i + 1); else setPlaying(false); };
-    /* with read-aloud on, wait for the voice to finish; the timer is the fallback */
-    const run = () => {
-      stop(); const s = scenes[i], mine = token, d = length(s);
-      if (s.wait) { setPlaying(false); if (narrate) speak(s.say); return; }
-      const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (mine === token && playing) advance(); }, ms); };
-      if (narrate && speak(s.say, () => { if (mine === token && playing) later(1800 / speed); })) later(d * 2.2); else later(d);
+    const advance = () => { if (!el.isConnected) return hush(); if (i < N - 1) show(i + 1); else setPlaying(false); };
+
+    /* speak a scene in short pieces (long ones get cut off by some browsers); `started` tells us if the device really spoke */
+    const speak = (text, onStart, done) => {
+      if (!canSpeak) return false;
+      try {
+        speechSynthesis.cancel(); if (speechSynthesis.paused) speechSynthesis.resume();
+        const parts = sentences(M.plain(text)); if (!parts.length) return false;
+        parts.forEach((part, k) => { const u = new SpeechSynthesisUtterance(part); u.rate = 0.84 * speed; u.pitch = 1; u.lang = voice ? voice.lang : 'en-GB'; if (voice) u.voice = voice;
+          if (k === 0) u.onstart = onStart; if (k === parts.length - 1) { u.onend = done; u.onerror = e => { if (e && (e.error === 'canceled' || e.error === 'interrupted')) return; done(); }; }
+          speechSynthesis.speak(u); });
+        return true;
+      } catch (e) { return false; }
     };
-    const speak = (text, done) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(M.plain(text)); u.rate = 0.8 * speed; if (done) u.onend = done; speechSynthesis.speak(u); return true; } catch (e) { return false; } };
-    const show = k => {
-      i = k; const s = scenes[k];
-      stage.innerHTML = `<div class="vid-in">${s.html || ''}</div>`; cap.innerHTML = s.say; $('.vid-tag').textContent = s.ch;
-      $('.vid-n').textContent = `${k + 1} of ${scenes.length}, about ${mins()} min`; bar.style.width = ((k + 1) / scenes.length * 100) + '%';
+    const run = () => {
+      stop(); const s = scenes[i], mine = token, d = length(s); started = false;
+      const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (mine === token && playing) advance(); }, ms); };
+      if (s.wait) { setPlaying(false); if (narrate) speak(s.say, () => { started = true; }, () => { }); return; }
+      if (narrate && !blocked) {
+        const t0 = performance.now();
+        const ok = speak(s.say, () => { started = true; blocked = false; seek.classList.remove('mute'); }, () => {
+          if (mine !== token || !playing) return;
+          if (!started || performance.now() - t0 < 600) { blocked = true; seek.classList.add('mute'); later(Math.max(1500, d - (performance.now() - t0))); } /* the device could not speak: keep time by the clock */
+          else later(1100 / speed);
+        });
+        if (ok) {
+          later(d * 2.4);                                   /* safety net if the voice never finishes */
+          setTimeout(() => { if (mine === token && playing && !started) { blocked = true; seek.classList.add('mute'); later(d); } }, 2200);  /* the browser did not let the voice start */
+          return;
+        }
+      }
+      later(d);
+    };
+
+    /* the picture: new scene fades in over the old one, in a fixed-size window, so nothing on the page moves */
+    const baseZoom = () => (matchMedia('(min-width:900px)').matches ? 1.3 : 1);
+    const fit = vz => {
+      let z = baseZoom(); vz.style.zoom = z;
+      const room = stage.clientHeight - 6; if (room <= 0) return;
+      for (let k = 0; k < 2; k++) { const h = vz.getBoundingClientRect().height; if (h > room) { z = Math.max(0.36, z * room / h * 0.985); vz.style.zoom = z.toFixed(3); } }
+    };
+    const mount = (html, fast) => {
+      const next = document.createElement('div'); next.className = 'vid-in' + (fast ? ' fast' : ''); next.innerHTML = `<div class="vz">${html || ''}</div>`;
+      stage.appendChild(next); fit(next.firstChild);
+      const prev = layer; layer = next;
+      if (!prev) { next.classList.add('on'); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => { next.classList.add('on'); prev.classList.remove('on'); setTimeout(() => prev.remove(), 320); }));
+      [...stage.children].slice(0, -3).forEach(x => x.remove());
+    };
+    const measureCaps = () => {
+      if (!el.isConnected) return; const w = cap.clientWidth; if (!w) return;
+      const probe = cap.cloneNode(false); probe.removeAttribute('aria-live'); probe.style.cssText = `position:absolute;visibility:hidden;left:0;right:0;height:auto;pointer-events:none`; screen.appendChild(probe);
+      let m = 0; scenes.forEach(s => { probe.innerHTML = `<span class="capt">${s.say}</span>`; m = Math.max(m, probe.offsetHeight); }); probe.remove();
+      capH = Math.min(m, Math.round(screen.clientHeight * (innerWidth < 600 ? 0.36 : 0.4))); cap.style.height = capH + 'px';
+    };
+    const place = k => { const f = (k + 0.5) / N; bar.style.width = ((k + 1) / N * 100) + '%'; thumb.style.left = `calc(14px + (100% - 28px) * ${f.toFixed(4)})`; seek.setAttribute('aria-valuenow', k + 1); seek.setAttribute('aria-valuetext', `${scenes[k].ch}, step ${k + 1} of ${N}`); };
+    const show = (k, o = {}) => {
+      const prevS = scenes[i], first = !layer; i = k; const s = scenes[k];
+      if (first || s.html !== (prevS && prevS.html) || o.force) mount(s.html, !first && prevS && prevS.ch === s.ch);
+      cap.innerHTML = `<span class="capt">${s.say}</span>`; $('.vid-tag').textContent = s.ch;
+      $('.vid-n').textContent = `${k + 1} of ${N}, about ${mins()} min`; place(k);
       el.querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('on', b.dataset.ch === s.ch));
+      if (o.silent) { stop(); hush(); return; }
       if (playing) run(); else { stop(); hush(); }
     };
-    const go = k => { setPlaying(true); show(Math.max(0, Math.min(scenes.length - 1, k))); };
+    const go = k => { setPlaying(true); show(Math.max(0, Math.min(N - 1, k))); };
     play.onclick = () => {
       if (playing) { setPlaying(false); stop(); hush(); return; }
-      if (scenes[i].wait || i === scenes.length - 1) go(scenes[i].wait ? i + 1 : 0); else go(i);
+      blocked = false; if (scenes[i].wait || i === N - 1) go(scenes[i].wait ? i + 1 : 0); else go(i);
     };
-    stage.onclick = () => play.click();
+    stage.onclick = () => play.click(); cap.onclick = () => play.click();
     $('.prev').onclick = () => go(i - 1); $('.next').onclick = () => go(i + 1); $('.redo').onclick = () => go(0);
-    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => go(scenes.findIndex(s => s.ch === b.dataset.ch)));
-    $('select').onchange = e => { speed = +e.target.value; lsSet('mathly.speed', speed); show(i); };
-    $('.snd').onclick = e => { narrate = !narrate; lsSet('mathly.voice', narrate ? '1' : '0'); e.currentTarget.textContent = narrate ? '🔊' : '🔇'; e.currentTarget.setAttribute('aria-pressed', narrate); if (!narrate) hush(); if (playing) run(); };
+    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => go(firstOf(b.dataset.ch)));
+    $('select').onchange = e => { speed = +e.target.value; lsSet('mathly.speed', speed); $('.vid-n').textContent = `${i + 1} of ${N}, about ${mins()} min`; if (playing) run(); };
+    const snd = $('.snd');
+    if (snd) snd.onclick = e => { narrate = !narrate; blocked = false; seek.classList.remove('mute'); lsSet('mathly.voice', narrate ? '1' : '0'); e.currentTarget.textContent = narrate ? '🔊' : '🔇'; e.currentTarget.setAttribute('aria-pressed', narrate); if (!narrate) hush(); if (playing) run(); };
+    /* a first tap anywhere on the player gives the browser permission to speak */
+    el.addEventListener('pointerdown', () => { if (blocked && narrate) { blocked = false; seek.classList.remove('mute'); if (playing) run(); } }, true);
     const full = $('.full'); if (full) full.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('.vid').requestFullscreen().catch(() => { }); };
+
+    /* the video bar: click, drag or use the arrow keys to move to any step; the voice waits until you let go */
+    const at = x => { const r = seek.getBoundingClientRect(), pad = 14; return Math.min(N - 1, Math.floor(clamp01((x - r.left - pad) / Math.max(1, r.width - 2 * pad)) * N)); };
+    const showTip = k => { tip.textContent = `${scenes[k].ch} · ${k + 1}/${N}`; tip.style.left = `calc(14px + (100% - 28px) * ${((k + 0.5) / N).toFixed(4)})`; tip.classList.add('on'); };
+    let wasPlaying = true;
+    seek.addEventListener('pointerdown', e => { if (e.button > 0) return; seeking = true; wasPlaying = playing; try { seek.setPointerCapture(e.pointerId); } catch (x) { } const k = at(e.clientX); show(k, { silent: true }); showTip(k); e.preventDefault(); seek.focus({ preventScroll: true }); });
+    seek.addEventListener('pointermove', e => { if (seeking) { const k = at(e.clientX); if (k !== i) show(k, { silent: true }); showTip(k); } else if (e.pointerType === 'mouse') showTip(at(e.clientX)); });
+    seek.addEventListener('pointerleave', () => { if (!seeking) tip.classList.remove('on'); });
+    const release = e => { if (!seeking) return; seeking = false; tip.classList.remove('on'); setPlaying(wasPlaying); show(i, { force: false }); };
+    seek.addEventListener('pointerup', release); seek.addEventListener('pointercancel', release);
+    seek.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (d) { e.preventDefault(); show(Math.max(0, Math.min(N - 1, i + d))); }
+      else if (e.key === 'Home') { e.preventDefault(); show(0); } else if (e.key === 'End') { e.preventDefault(); show(N - 1); }
+    });
+
     window.addEventListener('hashchange', () => { stop(); hush(); }, { once: true });
-    show(0);
-    return { stop: () => { stop(); hush(); } };
+    window.addEventListener('pagehide', hush);
+    show(0); measureCaps();
+    let ro = 0; try { ro = new ResizeObserver(() => { cancelAnimationFrame(ro.t); ro.t = requestAnimationFrame(() => { if (!el.isConnected) return; measureCaps(); if (layer) fit(layer.firstChild); }); }); ro.observe(screen); } catch (e) { }
+    return { stop: () => { stop(); hush(); try { ro && ro.disconnect(); } catch (e) { } } };
   };
 })();

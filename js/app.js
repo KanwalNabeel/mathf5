@@ -75,7 +75,7 @@
     ${reel()}${progressBand()}
     <section class="how"><h2>How a topic works</h2><ol>${[['Watch', 'A lesson plays the idea, one step at a time.'], ['Explore', 'Try it yourself with sliders, shapes or a worked example.'], ['Practise', 'Answer as many questions as you like, with hints and instant marking.']].map(([t, d], i) => `<li><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     ${aboutBand()}`, 'home');
-    M.story.init($('#story'), firstLanding); firstLanding = false;
+    M.story.init($('#story')); firstLanding = false;
     M.reelInit($('.reel'));
   };
 

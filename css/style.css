@@ -591,3 +591,60 @@ main .view>.ghead:first-child{padding-top:56px}
 .exsum{margin:18px 0;font-size:18px}
 
 .chips{display:block;margin:6px 0}.chips span{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:10px;background:rgba(127,127,127,.18);font-size:.92em;font-weight:600}
+
+/* ---- lesson video: fixed-size window, cross-fade between scenes, draggable bar ---- */
+@keyframes vfade{from{opacity:0}to{opacity:1}}
+.vid-screen{height:clamp(440px,66vh,640px);height:clamp(440px,66svh,640px);min-height:0;overflow:hidden}
+.vid-stage{position:relative;flex:1 1 auto;min-height:0;padding:0;margin-top:34px;gap:0;display:block;overflow:hidden auto}
+.vid-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .24s ease;zoom:1;gap:0;pointer-events:none}
+.vid-in.fast{transition-duration:.14s}
+.vid-in.on{opacity:1;pointer-events:auto}
+.vz{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.vid-in .vtitle,.vid-in .vcard{animation:none}
+.vid-cap{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:center;min-height:0;padding:8px 10px;animation:none;box-sizing:border-box;overflow:hidden;width:100%}
+.capt{animation:vfade .28s both}
+.vid:fullscreen .vid-screen{height:auto;flex:1}
+.vid-seek{position:relative;padding:13px 14px;cursor:pointer;touch-action:none;background:var(--card);user-select:none;-webkit-user-select:none}
+.vid-seek .track{position:relative;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.vid-seek .track i{transition:width .25s ease}
+.vid-seek .track u{position:absolute;top:0;bottom:0;width:2px;background:var(--card);opacity:.9;margin-left:-1px}
+.vid-seek .thumb{position:absolute;top:50%;left:0;width:18px;height:18px;margin:0;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%);transition:left .25s ease;pointer-events:none}
+.vid-seek:hover .thumb,.vid-seek:focus-visible .thumb{transform:translate(-50%,-50%) scale(1.18)}
+.vid-seek:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vid-seek .tip{position:absolute;bottom:100%;transform:translate(-50%,-4px);margin-bottom:2px;background:#072D59;color:#fff;font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.vid-seek .tip.on{opacity:1}
+.vid-seek.mute .thumb{border-color:#FD6E88}
+.vid-seek.mute::after{content:"Tap the video to turn the voice on";position:absolute;right:14px;top:-26px;font:600 12px Inter,sans-serif;background:#072D59;color:#fff;padding:4px 10px;border-radius:8px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.vid-in,.vid-seek .track i,.vid-seek .thumb{transition:none}.capt{animation:none}}
+
+@media(max-width:600px){.vid-cap{font-size:16.5px;line-height:1.45;padding:6px 4px}.vid-screen{padding:14px 12px 8px}}
+
+/* ---- front page story: pinned while scrolling; name and slogan stay on screen ---- */
+.story{position:relative}
+.story .stage{position:sticky;top:var(--top);z-index:1}
+.story .hbrand{position:absolute;left:0;top:0;z-index:3;margin:0;padding:0;--k:1;--h1-max:clamp(88px,13vw,176px);--h1-min:50px;--sl-max:clamp(28px,3.4vw,44px);--sl-min:18px;will-change:transform,width;pointer-events:none}
+.story .hbrand h1{margin:0;color:var(--ink);font-size:calc(var(--h1-min) + (var(--h1-max) - var(--h1-min)) * var(--k));font-weight:800;line-height:.92;letter-spacing:-.06em;white-space:nowrap}
+.story .hbrand .slogan{margin:calc(4px + 14px * var(--k)) 0 0;color:var(--ink);font-weight:300;font-style:italic;font-size:calc(var(--sl-min) + (var(--sl-max) - var(--sl-min)) * var(--k));line-height:1.15;letter-spacing:-.03em;max-width:20ch}
+[data-theme=dark] .story .hbrand h1,[data-theme=dark] .story .hbrand .slogan{color:var(--seal)}
+.story .stage .panel.intro{top:0;bottom:auto;justify-content:flex-start}
+.story .hbrand h1,.story .hbrand .slogan{animation:rise .7s backwards}
+.story .hbrand .slogan{animation-delay:.12s}
+.story .panel.intro .lead{animation:rise .7s .24s backwards}
+.story .panel.intro .row{animation:rise .7s .34s backwards}
+.cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px Inter,sans-serif;letter-spacing:.04em;color:var(--ink);pointer-events:none}
+[data-theme=dark] .cue{color:var(--seal)}
+.cue i{width:2px;height:26px;border-radius:2px;background:currentColor;opacity:.6;transform-origin:top;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(.2)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.story .hbrand h1,.story .hbrand .slogan,.story .panel.intro .lead,.story .panel.intro .row{animation:none}.cue i{animation:none}}
+@media(max-width:760px){
+  .story .hbrand{--h1-max:52px;--h1-min:34px;--sl-max:22px;--sl-min:15px}
+  .story .hbrand .slogan{max-width:none}
+  .story .stage{height:max(540px,calc(100vh - var(--top)));height:max(540px,calc(100svh - var(--top)))}
+  .story .art{top:84px;bottom:48%;left:0;width:100%}
+  .story .stage .panel,.story .stage .panel.right{top:54%;bottom:auto;left:16px;right:16px;width:auto;justify-content:flex-start}
+  .story .stage .panel.intro{top:54%}
+}
+@media(max-width:760px) and (max-height:760px){
+  .story .hbrand{--h1-max:44px;--sl-max:19px}
+  .story .stage .panel.intro .lead{font-size:14px;line-height:1.4;margin:2px 0 8px}
+}
