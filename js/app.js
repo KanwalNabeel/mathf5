@@ -71,7 +71,7 @@
 
   const home = () => {
     const last = store.last && M.topics[store.last];
-    show(`${M.story.html({ title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `${last ? `<a class="btn" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : '<a class="btn" href="#content">Start learning</a>'}`, cta: '<a class="btn" href="#content">Start learning</a>' })}
+    show(`${M.story.html({ title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `<a class="btn" href="#content">Start learning</a>${last ? `<a class="btn ghost" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : ''}`, cta: '<a class="btn" href="#content">Start learning</a>' })}
     ${reel()}${progressBand()}
     <section class="how"><h2>How a topic works</h2><ol>${[['Watch', 'A lesson plays the idea, one step at a time.'], ['Explore', 'Try it yourself with sliders, shapes or a worked example.'], ['Practise', 'Answer as many questions as you like, with hints and instant marking.']].map(([t, d], i) => `<li><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     ${aboutBand()}`, 'home');

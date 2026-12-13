@@ -43,6 +43,9 @@
   HOLD.forEach((h, i) => { seg(h, i, i); if (i < STEPS) seg(MOVE, i, i + 1); });
   const moves = SEG.filter(g => g.from !== g.to);
   const FIN0 = moves[STEPS - 1].at + moves[STEPS - 1].len, FINLEN = HOLD[STEPS];
+  /* after "That is volume." the story goes back to where it began: big name, slogan, button, and the cube turning once */
+  const RET0 = FIN0 + FINLEN, RETLEN = 4.4;
+  seg(RETLEN, STEPS, STEPS);
   const UNIT = 0.21;                       /* screens of scrolling for one unit of the story */
 
   const init = (root) => {
@@ -57,13 +60,15 @@
     const draw = () => {
       const g = segment(), u = clamp((T - g.at) / g.len);
       const s = mix(g.from, g.to, u);
-      const w = ease(clamp((T - FIN0) / (FINLEN * .55)));          /* how far the screen has flooded */
+      const w = ease(clamp((T - FIN0) / (FINLEN * .55)));          /* how far the closing words have come in */
+      const r = clamp((T - RET0) / (RETLEN * .72));                  /* how far the story has gone back to the start */
+      const ret = smooth(clamp((r - .2) / .8));
 
       /* the star: arrives from above (CSS), then moves to the centre and grows as you scroll */
-      const e = ease(clamp(s / .85)), grow = 1 + .11 * clamp(s - 1, 0, 3);
-      const sc = mix(heroSc, stepSc, e) * grow * (1 + .45 * w), x = mix(heroX, 0, e);
+      const e = ease(clamp(s / .85)) * (1 - ret), grow = 1 + .11 * clamp(s - 1, 0, 3) * (1 - ret);
+      const sc = mix(heroSc, stepSc, e) * grow * (1 + .45 * w * (1 - ret)), x = mix(heroX, 0, e);
       art.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scale(${sc.toFixed(4)})`;
-      art.style.opacity = (1 - clamp(w * 1.25)).toFixed(3);
+      art.style.opacity = Math.min(1, 1 - clamp(w * 1.25) + clamp(ret * 1.6)).toFixed(3);
 
       /* the cube bursts apart once beside the title, then follows the story */
       let gap;
@@ -71,7 +76,7 @@
       else { const i = Math.min(STEPS - 1, Math.floor(s)); gap = blend(SCENES[i], SCENES[i + 1], (s - i - .3) / .55); }
       const [side3, up] = gap;
       list.forEach(c => { c.el.style.transform = `translate3d(${(c.x * side3 * size).toFixed(1)}px,${(c.y * up * size).toFixed(1)}px,${(c.z * side3 * size).toFixed(1)}px)`; });
-      spin.style.transform = `rotateX(-26deg) rotateY(${((-38 + T * 20) % 360).toFixed(2)}deg)`;
+      spin.style.transform = `rotateX(-26deg) rotateY(${((-38 + T * 20 + 360 * ret) % 720).toFixed(2)}deg)`;
       const words = up < 1.12 ? 'One big cube' : side3 > 1.32 ? '27 small cubes' : '3 layers of 9 cubes';
       if (words !== shown) { shown = words; count.textContent = words; }
       count.style.opacity = (1 - clamp(w * 3)).toFixed(3);
@@ -79,7 +84,7 @@
       /* the background stays the same; the cube just fades out while the closing words come in */
 
       /* the name and slogan: shrink into a title in the corner as the cube moves to the middle */
-      const sh = smooth(clamp((s - .02) / .6)), k = 1 - sh;
+      const sh = smooth(clamp((s - .02) / .6)) * (1 - smooth(clamp((r - .25) / .6))), k = 1 - sh;
       const by = small.matches ? 12 : mix(heroY, 14, sh);
       brand.style.setProperty('--k', k.toFixed(4));
       brand.style.transform = `translate3d(${(small.matches ? 16 : xL).toFixed(1)}px,${by.toFixed(1)}px,0)`;
@@ -89,12 +94,14 @@
       /* the words: slide in from the side the panel sits on, float away upwards. The last one rises and settles. */
       panels.forEach((p, i) => {
         const fin = i === STEPS, dir = i % 2 ? 1 : -1;
-        const inn = i === 0 ? 1 : fin ? clamp((w - .5) / .4) : clamp((s - (i - .42)) / .38), out = fin ? 0 : i === 0 ? clamp((s - .12) / .26) : clamp((s - (i + .14)) / .24);
-        p.style.opacity = (inn > 0 ? 1 - out : 0).toFixed(3); p.style.pointerEvents = inn > .5 && out < .5 ? 'auto' : 'none';
+        const back = i === 0 ? clamp((r - .55) / .4) : 0;                         /* the opening words and button return */
+        const inn = i === 0 ? 1 : fin ? clamp((w - .5) / .4) : clamp((s - (i - .42)) / .38), out = fin ? clamp(r / .3) : i === 0 ? clamp((s - .12) / .26) : clamp((s - (i + .14)) / .24);
+        const o = i === 0 ? Math.max(inn > 0 ? 1 - out : 0, back) : (inn > 0 ? 1 - out : 0);
+        p.style.opacity = o.toFixed(3); p.style.pointerEvents = o > .5 ? 'auto' : 'none';
         [...p.children].forEach((line, j) => {
           const l = ease(clamp(inn * 2 - j * .35));
-          if (i === 0) line.style.transform = out ? `translate3d(0,${(-34 * out).toFixed(1)}px,0)` : '';
-          else if (fin) line.style.transform = `translate3d(0,${((1 - l) * 46).toFixed(1)}px,0) scale(${(.94 + .06 * l).toFixed(3)})`;
+          if (i === 0) { const lb = ease(clamp(back * 2 - j * .35)); line.style.transform = back > 0 ? `translate3d(0,${((1 - lb) * 40).toFixed(1)}px,0)` : out ? `translate3d(0,${(-34 * out).toFixed(1)}px,0)` : ''; }
+          else if (fin) line.style.transform = `translate3d(0,${((1 - l) * 46 - 40 * out).toFixed(1)}px,0) scale(${(.94 + .06 * l).toFixed(3)})`;
           else line.style.transform = `translate3d(${(dir * (1 - l) * 90).toFixed(1)}px,${(-26 * out).toFixed(1)}px,0)`;
         });
       });

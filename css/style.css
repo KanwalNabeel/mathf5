@@ -721,3 +721,36 @@ main .view>.ghead:first-child{padding-top:56px}
 .rcard .rstage{color:#B9D4EC!important}
 .gcard::after,.rcard::after{top:auto;bottom:14px;border-top:0;border-right:2px solid var(--pink);border-bottom:2px solid var(--pink);border-radius:0 0 8px 0}
 .gcard:hover::after,.gcard:focus-visible::after,.rcard:hover::after{transform:translate(3px,3px)}
+
+/* ---- header logo: a small cube that turns a full circle, no background ---- */
+.logo3d{display:inline-block;flex:none;width:32px;height:32px;perspective:220px}
+.logo3d .lt{display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-24deg)}
+.logo3d .lc{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;animation:logospin 8s linear infinite}
+.logo3d i{position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:3px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);backface-visibility:hidden}
+.logo3d i:nth-child(1){background:#FD6E88;transform:translateZ(10px)}
+.logo3d i:nth-child(2){background:#E2557A;transform:rotateY(180deg) translateZ(10px)}
+.logo3d i:nth-child(3){background:#3B82C4;transform:rotateY(90deg) translateZ(10px)}
+.logo3d i:nth-child(4){background:#2D6DAE;transform:rotateY(-90deg) translateZ(10px)}
+.logo3d i:nth-child(5){background:#9ED3F2;transform:rotateX(90deg) translateZ(10px)}
+.logo3d i:nth-child(6){background:#0B3F7C;transform:rotateX(-90deg) translateZ(10px)}
+@keyframes logospin{to{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.logo3d .lc{animation:none;transform:rotateY(-35deg)}}
+@media(max-width:600px){.logo3d{width:28px;height:28px}}
+
+/* ---- the purpose line in About: smaller ---- */
+.purpose,.abband .purpose,.about .purpose{font-size:clamp(18px,1.9vw,23px)!important;line-height:1.35;letter-spacing:-.015em}
+
+/* ---- light mode: the front page panel and the grades strip are light too ---- */
+:root:not([data-theme=dark]) .story .stage,:root:not([data-theme=dark]) .story .stage:has(.intro){background:radial-gradient(120% 95% at 72% 42%,#FFFFFF 0%,#E3F3FC 45%,#C3E2F5 100%)!important;box-shadow:0 0 0 1px #CFE3F0 inset}
+:root:not([data-theme=dark]) .story .hbrand h1,:root:not([data-theme=dark]) .story .hbrand .slogan,:root:not([data-theme=dark]) .story .count,:root:not([data-theme=dark]) .story .cue,:root:not([data-theme=dark]) .story .stage .panel h2,:root:not([data-theme=dark]) .story .stage .panel.fin h2{color:#072D59!important}
+:root:not([data-theme=dark]) .story .stage .panel p,:root:not([data-theme=dark]) .story .stage .panel .lead,:root:not([data-theme=dark]) .story .stage .panel.fin p{color:#2B4A70!important}
+:root:not([data-theme=dark]) .story .stage .panel .sum{color:#C8264F!important}
+:root:not([data-theme=dark]) .story .cubie[data-y="-1"]{--c:#072D59!important}
+:root:not([data-theme=dark]) .reel{background:linear-gradient(180deg,#DDF0FA,#F2FAFE)}
+:root:not([data-theme=dark]) .reel h2,:root:not([data-theme=dark]) .reel .more{color:#072D59}
+:root:not([data-theme=dark]) .rcard{background:var(--glass) padding-box,var(--edge) border-box!important;box-shadow:var(--glow)!important}
+:root:not([data-theme=dark]) .rcard *{color:#072D59!important}
+:root:not([data-theme=dark]) .rcard .rtop em,:root:not([data-theme=dark]) .rcard .rdone{color:#C8264F!important}
+:root:not([data-theme=dark]) .rcard .rstage{color:#41597A!important}
+.purpose,.abband .purpose,.about .purpose{max-width:25ch;margin-right:auto;text-align:left}
+@media(max-width:760px){.purpose,.abband .purpose,.about .purpose{max-width:none}}
