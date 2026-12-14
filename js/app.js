@@ -42,6 +42,8 @@
   const CONTACT_EMAIL = '';
   /* Or, better: the address of a form service (for example Formspree or Web3Forms) that forwards messages to you. */
   const CONTACT_ENDPOINT = '';
+  /* Web3Forms: paste the access key it emails you. The key is meant to be public, and it only lets people send mail to your inbox. */
+  const WEB3FORMS_KEY = '4b159e2d-6a5b-4f63-9b07-857aefdb3e64';
   const VALUES = [['See the idea', 'Each topic starts with a lesson you can watch.'], ['Practise freely', 'Questions do not run out, and mistakes come with an explanation.'], ['Stay private', 'No account. Progress stays on your device. Only questions you type to the maths helper go to an AI service.']];
 
   /* Home: the cube film (js/story.js), then the whole site in short: a moving reel of grades,
@@ -126,12 +128,13 @@
       const bad = Object.keys(rules).filter(n => !check(n)); if (!bad.length) out.textContent = ''; if (bad.length) { out.textContent = `Please fix ${bad.length === 1 ? 'the highlighted field' : bad.length + ' fields'} and send again.`; f.elements[bad[0]].focus(); return; }
       const d = { kind: kind.value, topic: f.elements.topic.value.trim(), name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), message: msg.value.trim() };
       if (f.elements.website.value) { done(); return; }   /* a robot filled the hidden field: pretend it worked */
-      if (!CONTACT_ENDPOINT && !CONTACT_EMAIL) { out.textContent = 'This form is not connected to an inbox yet, so nothing was sent. Your message is still here.'; return; }
-      if (!CONTACT_ENDPOINT) { location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Mathf5 message from ' + d.name)}&body=${encodeURIComponent(text(d))}`; out.textContent = 'Your email app should open with the message ready. Press send there to finish.'; return; }
+      if (!CONTACT_ENDPOINT && !WEB3FORMS_KEY && !CONTACT_EMAIL) { out.textContent = 'This form is not connected to an inbox yet, so nothing was sent. Your message is still here.'; return; }
+      if (!CONTACT_ENDPOINT && !WEB3FORMS_KEY) { location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Mathf5 message from ' + d.name)}&body=${encodeURIComponent(text(d))}`; out.textContent = 'Your email app should open with the message ready. Press send there to finish.'; return; }
       const btn = $('#c-send'); btn.disabled = true; btn.textContent = 'Sending…'; out.textContent = '';
       try {
-        const r = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: d.name, email: d.email, _replyto: d.email, subject: `Mathf5: ${CONTACT_KINDS.find(k => k[0] === d.kind)[1]}`, topic: d.topic, message: d.message }) });
-        if (!r.ok) throw 0; done();
+        const r = await fetch(WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...(WEB3FORMS_KEY ? { access_key: WEB3FORMS_KEY, from_name: 'Mathf5 website' } : {}), name: d.name, email: d.email, _replyto: d.email, subject: `Mathf5: ${CONTACT_KINDS.find(k => k[0] === d.kind)[1]}`, topic: d.topic, message: d.message }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === false) throw 0; done();
       } catch (_) { btn.disabled = false; btn.textContent = 'Send message'; fallback(d); }
     };
     const done = () => {
