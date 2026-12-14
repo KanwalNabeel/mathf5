@@ -82,9 +82,9 @@
     const ticks = chapters.slice(1).map(c => `<u style="left:${(firstOf(c) / N * 100).toFixed(2)}%"></u>`).join('');
     el.innerHTML = `<div class="vid"><div class="vid-screen"><div class="vid-tag"></div><div class="vid-stage"></div><div class="vid-cap" aria-live="polite"></div></div>
       <div class="vid-seek" role="slider" tabindex="0" aria-label="Video position. Use the arrow keys to move through the lesson." aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="1"><div class="track"><i></i>${ticks}</div><span class="thumb"></span><span class="tip" aria-hidden="true"></span></div>
-      <div class="vid-bar"><button class="vb prev" aria-label="Previous step">⏮</button><button class="vb play" aria-label="Pause">⏸</button><button class="vb next" aria-label="Next step">⏭</button><span class="vid-n"></span>
+      <div class="vid-bar"><button class="vb prev" aria-label="Previous step">⏮</button><button class="vb play" aria-label="Pause">⏸</button><button class="vb next" aria-label="Next step">⏭</button>${canSpeak ? `<button class="vb snd" aria-pressed="${!narrate}" title="Turn the voice off or on">${narrate ? '🔊 Mute' : '🔇 Unmute'}</button>` : ''}<span class="vid-n"></span>
       <label class="vspeed">Speed <select aria-label="Playback speed">${[[0.75, 'Slower'], [1, 'Normal'], [1.25, 'Faster'], [1.5, 'Fastest']].map(([v, n]) => `<option value="${v}" ${v === speed ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${canSpeak ? `<button class="vb snd" aria-label="Voice" aria-pressed="${narrate}" title="Voice on or off">${narrate ? '🔊' : '🔇'}</button>` : ''}<button class="vb redo" aria-label="Replay from the start">⟲</button>${document.fullscreenEnabled ? '<button class="vb full" aria-label="Full screen">⛶</button>' : ''}</div></div>
+      <button class="vb redo" aria-label="Replay from the start">⟲</button>${document.fullscreenEnabled ? '<button class="vb full" aria-label="Full screen">⛶</button>' : ''}</div></div>
       <div class="vchapters">${chapters.map(c => `<button data-ch="${c}">${c}</button>`).join('')}</div>`;
     const $ = s => el.querySelector(s), stage = $('.vid-stage'), cap = $('.vid-cap'), bar = $('.track i'), play = $('.play'), seek = $('.vid-seek'), thumb = $('.thumb'), tip = $('.tip'), screen = $('.vid-screen');
     const hush = () => { try { if (canSpeak) speechSynthesis.cancel(); } catch (e) { } };
@@ -165,7 +165,7 @@
     el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => go(firstOf(b.dataset.ch)));
     $('select').onchange = e => { speed = +e.target.value; lsSet('mathly.speed', speed); $('.vid-n').textContent = `${i + 1} of ${N}, about ${mins()} min`; if (playing) run(); };
     const snd = $('.snd');
-    if (snd) snd.onclick = e => { narrate = !narrate; blocked = false; seek.classList.remove('mute'); lsSet('mathly.voice', narrate ? '1' : '0'); e.currentTarget.textContent = narrate ? '🔊' : '🔇'; e.currentTarget.setAttribute('aria-pressed', narrate); if (!narrate) hush(); if (playing) run(); };
+    if (snd) snd.onclick = e => { narrate = !narrate; blocked = false; seek.classList.remove('mute'); lsSet('mathly.voice', narrate ? '1' : '0'); e.currentTarget.textContent = narrate ? '🔊 Mute' : '🔇 Unmute'; e.currentTarget.setAttribute('aria-pressed', !narrate); if (!narrate) hush(); if (playing) run(); };
     /* a first tap anywhere on the player gives the browser permission to speak */
     el.addEventListener('pointerdown', () => { if (blocked && narrate) { blocked = false; seek.classList.remove('mute'); if (playing) run(); } }, true);
     const full = $('.full'); if (full) full.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('.vid').requestFullscreen().catch(() => { }); };

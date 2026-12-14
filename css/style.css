@@ -754,3 +754,10 @@ main .view>.ghead:first-child{padding-top:56px}
 :root:not([data-theme=dark]) .rcard .rstage{color:#41597A!important}
 .purpose,.abband .purpose,.about .purpose{max-width:25ch;margin-right:auto;text-align:left}
 @media(max-width:760px){.purpose,.abband .purpose,.about .purpose{max-width:none}}
+
+/* ---- lesson cards: a quick fade, with no sliding ---- */
+.enter-card{animation:cardFade .2s ease-out both}
+@keyframes cardFade{from{opacity:0}to{opacity:1}}
+
+.vb.snd{width:auto;min-width:0;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.vb.snd{border-radius:999px}

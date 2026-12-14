@@ -37,46 +37,75 @@
   </div></div>`;
 
   /* the story: hold a scene, move to the next one. The last hold is the cube flooding the screen. */
-  const HOLD = [3, 1.9, 1.9, 1.9, 3.6], MOVE = 1.8;
+  const HOLD = [2.6, .9, .9, .9, 2.4], MOVE = 1.9;
   const SEG = []; let TOTAL = 0;
   const seg = (len, from, to) => { SEG.push({ at: TOTAL, len, from, to }); TOTAL += len; };
   HOLD.forEach((h, i) => { seg(h, i, i); if (i < STEPS) seg(MOVE, i, i + 1); });
   const moves = SEG.filter(g => g.from !== g.to);
   const FIN0 = moves[STEPS - 1].at + moves[STEPS - 1].len, FINLEN = HOLD[STEPS];
   /* after "That is volume." the story goes back to where it began: big name, slogan, button, and the cube turning once */
-  const RET0 = FIN0 + FINLEN, RETLEN = 4.4;
+  const RET0 = FIN0 + FINLEN, RETLEN = 3.8;
   seg(RETLEN, STEPS, STEPS);
-  const UNIT = 0.21;                       /* screens of scrolling for one unit of the story */
+  const UNIT = 0.5;                        /* screens of scrolling for one unit of the story: one change takes about two good scrolls */
+  const VMAX = 1.5;                       /* the picture never plays faster than this (units a second), however hard you flick */
 
   const init = (root) => {
     const stageEl = root.querySelector('.stage'), art = root.querySelector('.art'), spin = root.querySelector('.spin'), count = root.querySelector('.count');
     const brand = root.querySelector('.hbrand'), cue = root.querySelector('.cue'), intro = root.querySelector('.panel.intro'), wipe = root.querySelector('.wipe');
     const panels = [...root.querySelectorAll('.panel')], list = [...root.querySelectorAll('.cubie')].map(el => ({ el, ...el.dataset }));
     const reduced = matchMedia('(prefers-reduced-motion:reduce)'), small = matchMedia('(max-width:760px)');
-    let T = 0, goal = 0, raf = 0, last = 0, size = 0, shown = '', seen = true;
+    let T = 0, goal = 0, raf = 0, last = 0, size = 0, shown = '', seen = true, idleA = 0, idleW = 1;
+    let artH = 0, heroC = 0, heroHW = 100, regR = { c: 0, hw: 100 }, regL = { c: 0, hw: 100 };
     let W = 0, H = 0, topOff = 64, travel = 1, xL = 16, hHero = 0, hSmall = 0, heroY = 0, introH = 0, heroX = 0, stepSc = 1, heroSc = 1, reach = 1;
     const segment = () => SEG.find(g => T < g.at + g.len) || SEG[SEG.length - 1];
+
+    const COS = Math.cos(26 * Math.PI / 180), SIN = Math.sin(26 * Math.PI / 180);
+    const panelState = i => {                                          /* how visible each caption is, and how far the opening words have returned */
+      const fin = i === STEPS, s = state.s;
+      const back = i === 0 ? clamp((state.r - .55) / .4) : 0;
+      const inn = i === 0 ? 1 : fin ? clamp((state.w - .5) / .4) : clamp((s - (i - .42)) / .38);
+      const out = fin ? clamp(state.r / .3) : i === 0 ? clamp((s - .12) / .26) : clamp((s - (i + .14)) / .24);
+      return { back, inn, out, o: i === 0 ? Math.max(inn > 0 ? 1 - out : 0, back) : (inn > 0 ? 1 - out : 0) };
+    };
+    const state = { s: 0, w: 0, r: 0 };
 
     const draw = () => {
       const g = segment(), u = clamp((T - g.at) / g.len);
       const s = mix(g.from, g.to, u);
-      const w = ease(clamp((T - FIN0) / (FINLEN * .55)));          /* how far the closing words have come in */
-      const r = clamp((T - RET0) / (RETLEN * .72));                  /* how far the story has gone back to the start */
+      const w = ease(clamp((T - FIN0) / (FINLEN * .7)));           /* how far the closing words have come in */
+      const r = clamp((T - RET0) / (RETLEN * .8));                   /* how far the story has gone back to the start */
       const ret = smooth(clamp((r - .2) / .8));
+      state.s = s; state.w = w; state.r = r;
+      const sh = smooth(clamp((s - .02) / .6)) * (1 - smooth(clamp((r - .25) / .6)));   /* how far the name has shrunk into the corner */
 
-      /* the star: arrives from above (CSS), then moves to the centre and grows as you scroll */
-      const e = ease(clamp(s / .85)) * (1 - ret), grow = 1 + .11 * clamp(s - 1, 0, 3) * (1 - ret);
-      const sc = mix(heroSc, stepSc, e) * grow * (1 + .45 * w * (1 - ret)), x = mix(heroX, 0, e);
-      art.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scale(${sc.toFixed(4)})`;
-      art.style.opacity = Math.min(1, 1 - clamp(w * 1.25) + clamp(ret * 1.6)).toFixed(3);
-
-      /* the cube bursts apart once beside the title, then follows the story */
+      /* how far apart the pieces are */
       let gap;
-      if (T < HOLD[0]) gap = T < 1.8 ? blend(WHOLE, APART, (T - .4) / .9) : blend(APART, WHOLE, (T - 2) / .9);
+      if (T < HOLD[0]) { const b = T / HOLD[0]; gap = b < .55 ? blend(WHOLE, APART, (b - .12) / .3) : blend(APART, WHOLE, (b - .6) / .3); }
       else { const i = Math.min(STEPS - 1, Math.floor(s)); gap = blend(SCENES[i], SCENES[i + 1], (s - i - .3) / .55); }
       const [side3, up] = gap;
+
+      /* the star: arrives from above (CSS), then moves to the centre and grows as you scroll, and comes back to the start */
+      const e = ease(clamp(s / .85)) * (1 - ret), grow = 1 + .11 * clamp(s - 1, 0, 3) * (1 - ret);
+      const want = mix(heroSc, stepSc, e) * grow * (1 + .45 * w * (1 - ret));
+      let x, y = 0, sc = want;
+      if (size) {
+        /* keep the cube clear of the words: pick the free space beside the caption that is showing, and fit the cube into it */
+        const pR = Math.max(panelState(1).o, panelState(3).o), pL = panelState(2).o, side = clamp(pR + pL);
+        let cxS = 0, hwS = W / 2 - 20;
+        if (!small.matches && side > 0) { const t = pR + pL; cxS = (pR * regR.c + pL * regL.c) / t; hwS = (pR * regR.hw + pL * regL.hw) / t; cxS *= side; hwS = mix(W / 2 - 20, hwS, side); }
+        const cx = mix(heroC, cxS, e), hw = mix(heroHW, hwS, e);
+        const top = small.matches ? 12 + mix(hHero, hSmall, sh) + 8 : mix(30, hSmall + 26, e), bottom = small.matches ? 84 + artH - 40 : H - 80;
+        const hh = Math.max(40, (bottom - top) / 2);
+        const extW = (side3 + .5) * 1.42 * size, extH = ((up + .5) * COS + (side3 + .5) * 1.42 * SIN) * size * 1.12;
+        sc = Math.min(want, hw / extW, hh / extH);
+        x = cx; y = small.matches ? (top + bottom) / 2 - (84 + artH / 2) : (top + bottom) / 2 - (H / 2 - 12);
+      } else x = mix(heroX, 0, e);
+      art.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+      art.style.opacity = Math.min(1, 1 - clamp(w * 2.4) + clamp(ret * 1.8)).toFixed(3);
+      idleW = 1 - e;
+
       list.forEach(c => { c.el.style.transform = `translate3d(${(c.x * side3 * size).toFixed(1)}px,${(c.y * up * size).toFixed(1)}px,${(c.z * side3 * size).toFixed(1)}px)`; });
-      spin.style.transform = `rotateX(-26deg) rotateY(${((-38 + T * 20 + 360 * ret) % 720).toFixed(2)}deg)`;
+      spin.style.transform = `rotateX(-26deg) rotateY(${((-38 + T * 20 + 360 * ret + idleA) % 720).toFixed(2)}deg)`;
       const words = up < 1.12 ? 'One big cube' : side3 > 1.32 ? '27 small cubes' : '3 layers of 9 cubes';
       if (words !== shown) { shown = words; count.textContent = words; }
       count.style.opacity = (1 - clamp(w * 3)).toFixed(3);
@@ -84,7 +113,7 @@
       /* the background stays the same; the cube just fades out while the closing words come in */
 
       /* the name and slogan: shrink into a title in the corner as the cube moves to the middle */
-      const sh = smooth(clamp((s - .02) / .6)) * (1 - smooth(clamp((r - .25) / .6))), k = 1 - sh;
+      const k = 1 - sh;
       const by = small.matches ? 12 : mix(heroY, 14, sh);
       brand.style.setProperty('--k', k.toFixed(4));
       brand.style.transform = `translate3d(${(small.matches ? 16 : xL).toFixed(1)}px,${by.toFixed(1)}px,0)`;
@@ -94,9 +123,7 @@
       /* the words: slide in from the side the panel sits on, float away upwards. The last one rises and settles. */
       panels.forEach((p, i) => {
         const fin = i === STEPS, dir = i % 2 ? 1 : -1;
-        const back = i === 0 ? clamp((r - .55) / .4) : 0;                         /* the opening words and button return */
-        const inn = i === 0 ? 1 : fin ? clamp((w - .5) / .4) : clamp((s - (i - .42)) / .38), out = fin ? clamp(r / .3) : i === 0 ? clamp((s - .12) / .26) : clamp((s - (i + .14)) / .24);
-        const o = i === 0 ? Math.max(inn > 0 ? 1 - out : 0, back) : (inn > 0 ? 1 - out : 0);
+        const { back, inn, out, o } = panelState(i);                              /* the opening words and button return */
         p.style.opacity = o.toFixed(3); p.style.pointerEvents = o > .5 ? 'auto' : 'none';
         [...p.children].forEach((line, j) => {
           const l = ease(clamp(inn * 2 - j * .35));
@@ -114,9 +141,11 @@
       const dt = last ? Math.min(.06, (now - last) / 1000) : 0; last = now;
       readScroll();
       const d = goal - T;
-      if (reduced.matches || Math.abs(d) < .0015) T = goal; else T += d * (1 - Math.exp(-dt * 11));
+      if (reduced.matches || Math.abs(d) < .0015) T = goal;
+      else { const cap = VMAX * dt; T += Math.max(-cap, Math.min(cap, d * (1 - Math.exp(-dt * 11)))); }
+      if (!reduced.matches) idleA += dt * 26 * idleW;                       /* at the start, the cube keeps turning by itself */
       draw();
-      if (seen && Math.abs(goal - T) > .0015) raf = requestAnimationFrame(tick); else last = 0;
+      if (seen && (Math.abs(goal - T) > .0015 || (!reduced.matches && idleW > .02))) raf = requestAnimationFrame(tick); else last = 0;
     };
     const wake = () => { if (!root.isConnected) return stop(); if (!raf) raf = requestAnimationFrame(tick); };
 
@@ -130,9 +159,23 @@
       introH = intro.scrollHeight; heroY = Math.max(14, (H - (hHero + 14 + introH)) / 2);
       if (small.matches) {
         const room = H * .52 - 84; root.style.setProperty('--s', Math.max(18, Math.min(42, (room - 34) / 7.6)).toFixed(1) + 'px');
-        intro.style.top = ''; heroX = 0; heroSc = .9; stepSc = 1.22;
-      } else { root.style.removeProperty('--s'); heroX = W * .21; heroSc = 1.4; stepSc = Math.max(1.15, Math.min(1.75, W / 1500 * 1.9, H / 420)); }
+        intro.style.top = ''; heroX = 0; heroSc = 1.3; stepSc = 1.5;
+      } else { root.style.removeProperty('--s'); heroX = W * .21; heroSc = 3; stepSc = Math.max(1.15, Math.min(1.75, W / 1500 * 1.9, H / 420)); }
       size = spin.offsetWidth;
+      const sr = stageEl.getBoundingClientRect();
+      artH = art.clientHeight;
+      if (small.matches) { heroC = 0; heroHW = W / 2 - 12; regR = regL = { c: 0, hw: W / 2 - 12 }; }
+      else {
+        brand.style.setProperty('--k', 1);
+        const rg = document.createRange(); rg.selectNodeContents(brand.querySelector('.slogan'));
+        const textW = Math.max(brand.querySelector('h1').scrollWidth, rg.getBoundingClientRect().width, intro.offsetWidth);
+        const left = xL + textW + 48; heroC = (left + W - 20) / 2 - W / 2; heroHW = Math.max(60, (W - 20 - left) / 2);
+        const pr = panels[1].getBoundingClientRect(), pl = panels[2].getBoundingClientRect();
+        const rEdge = pr.left - sr.left - 28, lEdge = pl.right - sr.left + 28;
+        regR = { c: (20 + rEdge) / 2 - W / 2, hw: Math.max(60, (rEdge - 20) / 2) };
+        regL = { c: (lEdge + W - 20) / 2 - W / 2, hw: Math.max(60, (W - 20 - lEdge) / 2) };
+        brand.style.setProperty('--k', 0);
+      }
     };
     const onResize = () => { if (!root.isConnected) return stop(); measure(); readScroll(); T = goal; draw(); };
     const io = new IntersectionObserver(([e]) => { if (!root.isConnected) return stop(); seen = e.isIntersecting; if (seen) wake(); }, { rootMargin: '200px 0px' });
@@ -146,7 +189,7 @@
     }));
 
     addEventListener('resize', onResize); addEventListener('scroll', wake, { passive: true });
-    measure(); readScroll(); T = goal; draw(); io.observe(root);
+    measure(); readScroll(); T = goal; draw(); io.observe(root); wake();
     requestAnimationFrame(() => { if (root.isConnected) onResize(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) onResize(); });
   };

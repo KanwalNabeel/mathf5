@@ -48,7 +48,7 @@ M.rich = M.rich || {};
     const cards = [
       { k: 'hook', name: 'Why it matters' }, { k: 'watch', name: 'Watch' }, { k: 'play', name: 'Explore' }, { k: 'check', name: 'Try it' },
       ...(R.mistake ? [{ k: 'mistake', name: 'Watch out' }] : []), { k: 'recap', name: 'Recap' }];
-    let i = 0, player = null;
+    let i = 0, player = null, tall = 0;
     el.innerHTML = `<div class="lesson"><div class="ldots"></div><div class="lcard"></div><div class="lnav"><button class="btn ghost sm" id="lprev">← Back</button><button class="btn sm" id="lnext">Next →</button></div></div>`;
     const dots = el.querySelector('.ldots'), card = el.querySelector('.lcard'), prev = el.querySelector('#lprev'), next = el.querySelector('#lnext');
     let checked = false;
@@ -58,6 +58,7 @@ M.rich = M.rich || {};
       dots.innerHTML = cards.map((x, k) => `<button class="ld ${k === i ? 'on' : ''} ${k < i ? 'past' : ''}" data-k="${k}"><i></i><span>${x.name}</span></button>`).join('');
       dots.querySelectorAll('.ld').forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
       prev.style.visibility = i ? 'visible' : 'hidden'; next.style.display = c.k === 'recap' ? 'none' : ''; next.textContent = c.k === 'check' && !checked ? 'Skip →' : 'Next →';
+      tall = Math.max(tall, card.offsetHeight); card.style.minHeight = tall ? tall + 'px' : '';   /* the card never gets shorter, so nothing below it jumps */
       card.className = 'lcard enter-card'; card.innerHTML = '';
       const inner = document.createElement('div'); card.appendChild(inner);
       if (c.k === 'hook') hook(inner); else if (c.k === 'watch') { player = M.player(inner, M.fullLesson(t)); inner.insertAdjacentHTML('beforeend', '<div class="vid-foot"><button class="btn ghost sm" id="another">Watch with new examples</button></div>'); inner.querySelector('#another').onclick = () => draw(); }
@@ -65,7 +66,9 @@ M.rich = M.rich || {};
       else if (c.k === 'check') check(inner);
       else if (c.k === 'mistake') inner.innerHTML = `<div class="warn"><div class="warn-ic">⚠️</div><div><h3 class="lh">Watch out!</h3><p class="lp">${R.mistake}</p></div></div>${R.mistakeEx ? `<div class="mex">${R.mistakeEx}</div>` : ''}`;
       else recap(inner);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      /* no scrolling and no sliding: the page stays exactly where it is, unless the step buttons are out of sight above */
+      const bar = (document.querySelector('.top') || { offsetHeight: 60 }).offsetHeight, top = dots.getBoundingClientRect().top;
+      if (top < bar) window.scrollTo({ top: scrollY + top - bar - 10, behavior: 'instant' });
     };
     const hook = box => {
       box.innerHTML = `<div class="hook"><div class="hook-ic" style="background:${strand.color}22">${R.icon || strand.icon}</div><div><h3 class="lh">${R.life ? 'Where you meet this' : 'The big idea'}</h3>${R.life ? `<p class="lp">${R.life}</p>` : ''}</div></div>
