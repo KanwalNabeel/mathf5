@@ -761,3 +761,5 @@ main .view>.ghead:first-child{padding-top:56px}
 
 .vb.snd{width:auto;min-width:0;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
 .vb.snd{border-radius:999px}
+
+.ts-wrap{margin:10px 0 4px;min-height:65px}

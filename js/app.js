@@ -43,6 +43,9 @@
   /* Or, better: the address of a form service (for example Formspree or Web3Forms) that forwards messages to you. */
   const CONTACT_ENDPOINT = '';
   /* Web3Forms: paste the access key it emails you. The key is meant to be public, and it only lets people send mail to your inbox. */
+  /* The contact Worker (Cloudflare). While this is empty the form uses Web3Forms below. The Turnstile site key is public. */
+  const CONTACT_API = 'https://mathf5-contact.kanwalnabeel91.workers.dev/';
+  const TURNSTILE_SITEKEY = '0x4AAAAAAGvqg7c8293ROUdo';
   const WEB3FORMS_KEY = '4b159e2d-6a5b-4f63-9b07-857aefdb3e64';
   const VALUES = [['See the idea', 'Each topic starts with a lesson you can watch.'], ['Practise freely', 'Questions do not run out, and mistakes come with an explanation.'], ['Stay private', 'No account. Progress stays on your device. Only questions you type to the maths helper go to an AI service.']];
 
@@ -103,14 +106,23 @@
       <label for="c-email">Your email, so we can reply<input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="c-email-e" required><span class="err" id="c-email-e"></span></label></div>
       <label for="c-msg">Your message<textarea id="c-msg" name="message" rows="6" maxlength="${MAXMSG}" aria-describedby="c-msg-e c-count" required></textarea><span class="err" id="c-msg-e"></span><span class="count" id="c-count" aria-live="off">0 / ${MAXMSG}</span></label>
       <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      ${CONTACT_API ? '<div class="ts-wrap"><div id="c-ts"></div><span class="err" id="c-ts-e" role="alert"></span></div>' : ''}
       <div class="crow"><button class="btn" id="c-send">Send message</button><p id="sent" class="note" role="status"></p></div>
       <p class="note">We use your name and email only to reply to you. Please do not include other personal details.</p></form>`;
 
+  let tsLoad = null;           /* Cloudflare's check is loaded only when the contact form is on screen */
+  const loadTurnstile = () => tsLoad || (tsLoad = new Promise((ok, no) => {
+    if (window.turnstile) return ok(window.turnstile);
+    const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
+    sc.onload = () => ok(window.turnstile); sc.onerror = () => { tsLoad = null; no(); }; document.head.appendChild(sc);
+  }));
   const wireContact = () => {
     const f = $('#contact'); if (!f) return;
     const kind = f.elements.kind, tl = $('#c-topic-row'), msg = f.elements.message, cnt = $('#c-count'), out = $('#sent');
     const syncKind = () => { tl.hidden = kind.value === 'idea' || kind.value === 'other'; msg.placeholder = kind.value === 'mistake' ? 'What is wrong, and what should it say?' : kind.value === 'idea' ? 'What would make Mathf5 better for you?' : ''; };
     kind.onchange = syncKind; syncKind();
+    let tsId = null, tsToken = '';
+    if (CONTACT_API && $('#c-ts')) loadTurnstile().then(t => { tsId = t.render('#c-ts', { sitekey: TURNSTILE_SITEKEY, theme: 'auto', callback: k => { tsToken = k; $('#c-ts-e').textContent = ''; }, 'expired-callback': () => { tsToken = ''; }, 'error-callback': () => { tsToken = ''; } }); }).catch(() => { const e = $('#c-ts-e'); if (e) e.textContent = 'The security check could not load. Check your connection and reload the page.'; });
     msg.oninput = () => { cnt.textContent = `${msg.value.length} / ${MAXMSG}`; };
     const rules = { name: v => v.trim() ? '' : 'Write your name.', email: v => !v.trim() ? 'Write your email so we can reply.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'This email does not look right. It should look like name@example.com.', message: v => v.trim().length < 10 ? 'Write a few words so we can help. At least 10 letters.' : '' };
     const idOf = { name: 'c-name', email: 'c-email', message: 'c-msg' };
@@ -128,6 +140,20 @@
       const bad = Object.keys(rules).filter(n => !check(n)); if (!bad.length) out.textContent = ''; if (bad.length) { out.textContent = `Please fix ${bad.length === 1 ? 'the highlighted field' : bad.length + ' fields'} and send again.`; f.elements[bad[0]].focus(); return; }
       const d = { kind: kind.value, topic: f.elements.topic.value.trim(), name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), message: msg.value.trim() };
       if (f.elements.website.value) { done(); return; }   /* a robot filled the hidden field: pretend it worked */
+      if (CONTACT_API) {
+        if (!tsToken) { $('#c-ts-e').textContent = 'Please complete the check below the message, then send again.'; return; }
+        const btn = $('#c-send'); btn.disabled = true; btn.textContent = 'Sending…'; out.textContent = '';
+        try {
+          const r = await fetch(CONTACT_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, turnstileToken: tsToken, website: f.elements.website.value }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok && j.ok) { done(); return; }
+          if (r.status >= 500 || !j.message) fallback(d);
+          else { out.textContent = j.message; const fe = j.field && f.elements[j.field]; if (fe) fe.focus(); }
+        } catch (_) { fallback(d); }
+        btn.disabled = false; btn.textContent = 'Send message';
+        if (window.turnstile && tsId !== null) { try { window.turnstile.reset(tsId); } catch (_) { } } tsToken = '';     /* each check works once */
+        return;
+      }
       if (!CONTACT_ENDPOINT && !WEB3FORMS_KEY && !CONTACT_EMAIL) { out.textContent = 'This form is not connected to an inbox yet, so nothing was sent. Your message is still here.'; return; }
       if (!CONTACT_ENDPOINT && !WEB3FORMS_KEY) { location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Mathf5 message from ' + d.name)}&body=${encodeURIComponent(text(d))}`; out.textContent = 'Your email app should open with the message ready. Press send there to finish.'; return; }
       const btn = $('#c-send'); btn.disabled = true; btn.textContent = 'Sending…'; out.textContent = '';
