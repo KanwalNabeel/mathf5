@@ -75,3 +75,11 @@
 /* the opening starts when the scene is ready (data-go), not when the page is first drawn */
 .land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:0}
 @media(prefers-reduced-motion:reduce){.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:1}}
+
+/* light theme: captions stay easy to read (contrast of at least 4.5 to 1) while still sitting back from the cube */
+:root:not([data-theme=dark]) .land[data-cap="1"] .cap[data-i="1"],:root:not([data-theme=dark]) .land[data-cap="2"] .cap[data-i="2"],:root:not([data-theme=dark]) .land[data-cap="3"] .cap[data-i="3"],:root:not([data-theme=dark]) .land[data-cap="4"] .cap[data-i="4"]{opacity:.95}
+:root:not([data-theme=dark]) .lpanel.cap p{color:#2B4666}
+:root:not([data-theme=dark]) .lpanel.cap h2{color:#27415F}
+
+/* plain hero (data saver, low-memory devices, or if the 3D scene cannot load) */
+.land-ui>.lpanel.lead{margin-top:clamp(18px,3vh,30px)}

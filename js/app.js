@@ -49,7 +49,7 @@
   const WEB3FORMS_KEY = '4b159e2d-6a5b-4f63-9b07-857aefdb3e64';
   const VALUES = [['See the idea', 'Each topic starts with a lesson you can watch.'], ['Practise freely', 'Questions do not run out, and mistakes come with an explanation.'], ['Stay private', 'No account. Progress stays on your device. Only questions you type to the maths helper go to an AI service.']];
 
-  /* Home: the cube film (js/story.js), then the whole site in short: a moving reel of grades,
+  /* Home: the looping cube scene (landing/landing.js), then the whole site in short: a moving reel of grades,
      progress, and a preview of About. It plays the film only when someone's very first visit
      lands on the home page; after that the page opens on the title. */
   let firstLanding = !location.hash && !lsGet('mathly.seen'); lsSet('mathly.seen', '1');
@@ -76,14 +76,16 @@
 
   /* Landing: a separate bundle (js is built from src-landing/) that loads only on the home page. Plain words show if it cannot load. */
   const landFallback = o => `<div class="land" data-cap="0" data-bg="0"><div class="land-ui"><div class="hbrand"><h1>${o.title}</h1><p class="slogan">${o.slogan}</p></div><section class="lpanel lead"><p class="lead-t">${o.lead}</p><div class="row">${o.buttons}</div></section></div></div>`;
+  /* Data saver on, or a device with 2 GB of memory or less: skip the 1.7 MB 3D scene and show the plain hero. */
+  const liteDevice = () => { const c = navigator.connection; return !!(c && c.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2); };
   const mountLanding = (host, o) => {
+    if (liteDevice()) { host.innerHTML = landFallback(o); return; }
     let ready = false;
     const wait = setTimeout(() => { if (!ready && host.isConnected) host.innerHTML = landFallback(o); }, 6000);
-    import('../landing/landing.js?v=20261216u').then(() => {
+    import('../landing/landing.js?v=20261221c').then(() => {
       ready = true; clearTimeout(wait);
       if (!host.isConnected) return;
       M.land = window.MathfLanding.mount(host, o);
-      /* the landing buttons are glass now (liquidGL), not venom goo */
     }).catch(() => { clearTimeout(wait); if (host.isConnected) host.innerHTML = landFallback(o); });
   };
 

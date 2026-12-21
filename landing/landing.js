@@ -35760,7 +35760,7 @@ function E2({ api: e }) {
 		!e.ready && ++e.fc >= 8 && c < .05 && (e.ready = !0, e.go && e.go());
 		let l = e.tick(c), u = v2(l);
 		e.state = u, e.ui(u, y2(u.gap));
-		let d = n.width >= 600, f = n.width < 900, p = t.width, m = t.height, h = d ? Math.min(p * (f ? .5 : .47), m * .74) : Math.min(p * .8, m * .44), g = d ? Math.min(p * (f ? .46 : .56), m * .86) : Math.min(p * .66, m * .3), _ = d ? Math.min(p * (f ? .38 : .42), m * .6) : g, v = u.back, [y, b] = u.gap, x = 1 + ((y + b) / 2 - 1) * .8, S = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), C = a2(h, a2(g, _, S), v) / 4.6 / x, w = d ? p * (f ? .245 : .225) : p * (f ? .15 : .08), T = d ? f ? m * .1 : -m * .02 : -m * .23, E = d ? a2(0, -m * .24, S) : -m * .3, D = d ? 76 * (m / n.height) * (1 - v) : 0, O = u.name === "land" ? 1 - T2(u.drop) : 0, k = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, A = r.current;
+		let d = n.width >= 600, f = n.width < 900, p = t.width, m = t.height, h = d ? Math.min(p * (f ? .5 : .47), m * .68) : Math.min(p * .8, m * .44), g = d ? Math.min(p * (f ? .46 : .56), m * .86) : Math.min(p * .66, m * .3), _ = d ? Math.min(p * (f ? .38 : .42), m * .6) : g, v = u.back, [y, b] = u.gap, x = 1 + ((y + b) / 2 - 1) * .8, S = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), C = a2(h, a2(g, _, S), v) / 4.6 / x, w = d ? p * (f ? .245 : .225) : p * (f ? .15 : .08), T = d ? f ? m * .1 : -m * .02 : -m * .23, E = d ? a2(0, -m * .24, S) : -m * .3, D = d ? 76 * (m / n.height) * (1 - v) : 0, O = u.name === "land" ? 1 - T2(u.drop) : 0, k = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, A = r.current;
 		if (!A) return;
 		let j = [
 			-1,
