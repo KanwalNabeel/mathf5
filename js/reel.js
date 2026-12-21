@@ -1,5 +1,6 @@
-/* The grade reel on the home page. It drifts left to right by itself.
-   It stops while a mouse is over it, a finger is on it, or something inside has focus,
+/* The grade reel on the home page. It drifts left to right by itself and keeps moving while a mouse is
+   over it (the card under the pointer grows a little, see style.css). It stops while a finger is on it
+   or a card has keyboard focus,
    and the visitor can then move it sideways by dragging, swiping, a sideways trackpad
    scroll, or the arrow keys. */
 (() => {
@@ -41,8 +42,6 @@
     const resumeSoon = () => { clearTimeout(timer); timer = setTimeout(() => { held = false; }, 2500); };
     const goBy = (d) => { vel = 0; glide = { from: pos, to: pos + d, t0: performance.now() }; };
 
-    root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-    root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = false; });
     /* Keyboard focus on a card pauses the reel. Clicking a button does not leave it stuck. */
     root.addEventListener('focusin', e => { focus = !!e.target.closest('.rcard') && e.target.matches(':focus-visible'); });
     root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) focus = false; });

@@ -762,3 +762,10 @@ main .view>.ghead:first-child{padding-top:56px}
 .vb.snd{border-radius:999px}
 
 .ts-wrap{margin:10px 0 4px;min-height:65px}
+
+/* Landing reel: it keeps drifting under the pointer, and the card under it grows a little */
+.rcard{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .2s}
+.rtrack>.rset>li{position:relative}
+.rtrack>.rset>li:hover,.rtrack>.rset>li:focus-within{z-index:3}
+.rcard:hover,.rcard:focus-visible{transform:translateY(-4px) scale(1.08)}
+@media(prefers-reduced-motion:reduce){.rcard:hover,.rcard:focus-visible{transform:none}}
