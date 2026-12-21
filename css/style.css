@@ -542,7 +542,6 @@ nav a.icon,nav a.icon:hover,nav a.icon.on{text-decoration:none}
 [data-theme=dark] .phead,[data-theme=dark] .ghead,[data-theme=dark] .thead{background:linear-gradient(120deg,#031024,#0B2A52)}
 .phead h1,.ghead h1,.thead h1{color:var(--seal);font-size:var(--t-page);line-height:1;position:relative;z-index:1;max-width:20ch}
 .phead p,.ghead p{color:#A9CDEB;font-weight:500;max-width:640px;font-size:var(--t-lead);line-height:1.4;margin:14px 0 0;position:relative;z-index:1}
-.phead::after,.ghead::after,.thead::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--pink),#C8456A 70%);z-index:0}
 .thead .pill{background:var(--pink)!important;color:var(--navy)!important}
 main .view>.ghead:first-child{padding-top:56px}
 .tcard,.gcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
@@ -554,7 +553,7 @@ main .view>.ghead:first-child{padding-top:56px}
 .about .purpose{color:var(--pink-ink)}
 .numbers b{font-weight:800;letter-spacing:-.04em;color:var(--ink)}
 .result .big{background:linear-gradient(135deg,var(--navy2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-@media(max-width:760px){.phead,.ghead,.thead{padding-block:40px 32px!important}.phead::after,.ghead::after,.thead::after{width:150px;height:150px;right:-50px;top:-50px}.rwin{padding-bottom:20px}}
+@media(max-width:760px){.phead,.ghead,.thead{padding-block:40px 32px!important}.rwin{padding-bottom:20px}}
 @media(prefers-reduced-motion:reduce){.rwin{cursor:auto}.rtrack{will-change:auto}}
 
 /* ===== IGCSE exam course ===== */
