@@ -30,7 +30,7 @@
   };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const show = (html, nav) => { app.innerHTML = `<div class="view">${html}</div>`; document.querySelectorAll('[data-nav]').forEach(a => { a.classList.toggle('on', a.dataset.nav === nav); if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); const h1 = app.querySelector('h1'); document.title = !h1 || h1.textContent === 'Mathf5' ? 'Mathf5: maths for Grades 1 to 10' : `${h1.textContent} | Mathf5`; if (h1) { M.fx.ripple(h1, h1.textContent === 'Mathf5' ? 46 : 22); h1.onpointerenter = () => M.fx.ripple(h1, h1.textContent === 'Mathf5' ? 30 : 16, 1100); }
+  const show = (html, nav) => { if (M.land) { try { M.land.destroy(); } catch (e) { } M.land = null; } app.innerHTML = `<div class="view">${html}</div>`; document.querySelectorAll('[data-nav]').forEach(a => { a.classList.toggle('on', a.dataset.nav === nav); if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); const h1 = app.querySelector('h1'); document.title = !h1 || h1.textContent === 'Mathf5' ? 'Mathf5: maths for Grades 1 to 10' : `${h1.textContent} | Mathf5`; if (h1) { M.fx.ripple(h1, h1.textContent === 'Mathf5' ? 46 : 22); h1.onpointerenter = () => M.fx.ripple(h1, h1.textContent === 'Mathf5' ? 30 : 16, 1100); }
     app.querySelectorAll('.intro .row .btn').forEach(M.fx.venom); window.scrollTo(0, 0); };
   const ring = (id, c) => { const st = status(id); return `<div class="ring" style="--p:${pct(id)};--c:${c}"><span>${st === 'mastered' ? '✓' : st === 'learning' ? '' : ''}</span></div>`; };
 
@@ -74,13 +74,27 @@
     <div class="row"><a class="btn ghost" href="#about">Read more</a><a class="btn ghost" href="#contact-us">Contact us</a></div></div>
     <ul class="vals">${VALUES.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul></section>`;
 
+  /* Landing: a separate bundle (js is built from src-landing/) that loads only on the home page. Plain words show if it cannot load. */
+  const landFallback = o => `<div class="land" data-cap="0" data-bg="0"><div class="land-ui"><div class="hbrand"><h1>${o.title}</h1><p class="slogan">${o.slogan}</p></div><section class="lpanel lead"><p class="lead-t">${o.lead}</p><div class="row">${o.buttons}</div></section></div></div>`;
+  const mountLanding = (host, o) => {
+    let ready = false;
+    const wait = setTimeout(() => { if (!ready && host.isConnected) host.innerHTML = landFallback(o); }, 6000);
+    import('../landing/landing.js?v=20261216u').then(() => {
+      ready = true; clearTimeout(wait);
+      if (!host.isConnected) return;
+      M.land = window.MathfLanding.mount(host, o);
+      /* the landing buttons are glass now (liquidGL), not venom goo */
+    }).catch(() => { clearTimeout(wait); if (host.isConnected) host.innerHTML = landFallback(o); });
+  };
+
   const home = () => {
     const last = store.last && M.topics[store.last];
-    show(`${M.story.html({ title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `<a class="btn" href="#content">Start learning</a>${last ? `<a class="btn ghost" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : ''}`, cta: '<a class="btn" href="#content">Start learning</a>' })}
+    const opts = { title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `<a class="btn" href="#content">Start learning</a>${last ? `<a class="btn ghost" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : ''}`, cta: '<a class="btn" href="#content">Start learning</a>' };
+    show(`<div class="land-host" id="land-host"></div>
     ${reel()}${progressBand()}
     <section class="how"><h2>How a topic works</h2><ol>${[['Watch', 'A lesson plays the idea, one step at a time.'], ['Explore', 'Try it yourself with sliders, shapes or a worked example.'], ['Practise', 'Answer as many questions as you like, with hints and instant marking.']].map(([t, d], i) => `<li><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     ${aboutBand()}`, 'home');
-    M.story.init($('#story')); firstLanding = false;
+    firstLanding = false; mountLanding($('#land-host'), opts);
     M.reelInit($('.reel'));
   };
 

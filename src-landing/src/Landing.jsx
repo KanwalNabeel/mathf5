@@ -1,0 +1,78 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
+import { PerformanceMonitor } from '@react-three/drei';
+import Scene from './Scene.jsx';
+import { opening, springButtons, glide } from './motion.js';
+
+const CAPS = [
+  { h: 'Slice it into layers', p: 'One big cube comes apart into three layers, with 9 small cubes in each.', s: '3 × 9 = 27', side: 'right' },
+  { h: 'Now every piece', p: 'Count 3 along, 3 across and 3 up.', s: '3 × 3 × 3 = 27', side: 'left' },
+  { h: 'Back into layers', p: 'Each layer has 3 × 3 = 9 cubes, and there are three of them.', s: '9 + 9 + 9 = 27', side: 'right' },
+  { h: 'That is volume.', p: 'Length × width × height counts the cubes inside. Every topic starts with a picture like this, then gives you questions to keep trying.', s: '', side: 'left' },
+];
+const PALETTE = {
+  dark: { c1: '#06152B', c2: '#0B3F7C', c3: '#2F6FC4', b: 1.0 },
+  light: { c1: '#F2FAFE', c2: '#BFE0F4', c3: '#9CCBF0', b: 1.2 },
+};
+const letters = t => [...t].map((c, i) => <span className="lt" key={i} style={{ '--i': i }} aria-hidden="true">{c}</span>);
+
+export default function Landing({ opts, api }) {
+  const root = useRef(), [mode, setMode] = useState(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const [gl, setGl] = useState(true), [dpr, setDpr] = useState(1.6);
+
+  useEffect(() => {
+    const el = root.current; let last = '';
+    api.go = () => { if (el.dataset.go === '1') return; opening(el); };
+    const off = springButtons(el);
+    const safety = setTimeout(() => { api.ready = true; api.go(); }, 4000);
+    api.ui = (s, w) => {
+      const key = `${s.cap}|${s.back > .5 ? 1 : 0}`;
+      if (key !== last) {
+        const bg = s.back > .5 ? '1' : '0', moves = last !== '' && el.dataset.bg !== bg, acts = el.querySelector('.lpanel.acts'), first = moves && acts ? acts.getBoundingClientRect() : null;
+        last = key; el.dataset.cap = s.cap; el.dataset.bg = bg;
+        if (first) glide(acts, first);
+      }
+      
+    };
+    const io = new IntersectionObserver(([e]) => { api.visible = e.isIntersecting; }, { threshold: 0 }); io.observe(el);
+    const mo = new MutationObserver(() => setMode(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) { setGl(false); api.ready = true; api.go(); } } catch (e) { setGl(false); api.ready = true; api.go(); }
+    return () => { off(); io.disconnect(); mo.disconnect(); clearTimeout(safety); };
+  }, [api]);
+
+  const pal = PALETTE[mode];
+  return (
+    <div className="land" ref={root} data-cap="0" data-bg="0" data-go="0" data-mode={mode}>
+      {gl && <div className="land-bg" aria-hidden="true">
+        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={1} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
+          <ShaderGradient control="props" type="waterPlane" animate="on" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
+            color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
+            cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
+            rotationX={50} rotationY={0} rotationZ={-60} enableTransition={false} />
+        </ShaderGradientCanvas>
+      </div>}
+      {gl && <div className="land-cubes" aria-hidden="true">
+        <Canvas dpr={[1, dpr]} camera={{ fov: 32, position: [0, 0, 12] }} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} frameloop="always" style={{ background: 'transparent' }}>
+          <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.6)} flipflops={2} />
+          <Scene api={api} />
+        </Canvas>
+      </div>}
+      <div className="land-ui">
+        <div className="hbrand">
+          <h1><span className="sr">{opts.title}</span>{letters(opts.title)}</h1>
+          <p className="slogan">{opts.slogan}</p>
+        </div>
+        <div className="lstack">
+        <section className="lpanel lead" aria-label="Welcome"><p className="lead-t">{opts.lead}</p></section>
+        {CAPS.map((c, i) => (
+          <section key={i} className={`lpanel cap ${c.side}`} data-i={i + 1}>
+            <h2>{c.h}</h2><p>{c.p}</p>{c.s && <p className="sum">{c.s}</p>}
+          </section>
+        ))}
+        <div className="lpanel acts" role="group" aria-label="Where to start"><div className="row" dangerouslySetInnerHTML={{ __html: opts.buttons }} /></div>
+        </div>
+      </div>
+    </div>
+  );
+}

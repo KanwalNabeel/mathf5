@@ -1,0 +1,77 @@
+/* Landing page: ShaderGradient behind, react-three-fiber cubes with a liquid-metal surface in front, words on top. */
+.land-host{display:block;min-height:max(620px,calc(100svh - 66px))}
+.land{margin-top:8px;margin-inline:calc(50% - 50vw + 12px);padding-inline:calc(50vw - 50% - 12px);border-radius:28px}
+.land{position:relative;min-height:max(620px,calc(100svh - 66px));overflow:hidden;isolation:isolate;color:var(--ink);
+  background:radial-gradient(120% 95% at 72% 42%,#FFFFFF 0%,#E3F3FC 45%,#C3E2F5 100%)}
+[data-theme=dark] .land{background:radial-gradient(120% 95% at 72% 42%,#0B3F7C 0%,#072D59 45%,#06152B 100%)}
+.land-bg,.land-cubes{position:absolute;inset:0;pointer-events:none}
+.land-bg{z-index:0}.land-cubes{z-index:1}
+.land-cubes canvas{display:block}
+.land-cubes{transition:filter 1.1s ease}
+.land[data-bg="1"] .land-cubes{filter:blur(1.1px) saturate(.9)}
+.land-ui{position:relative;z-index:2;min-height:inherit;padding:clamp(72px,11vh,110px) 0 76px;display:flex;flex-direction:column;align-items:flex-start}
+
+.land .hbrand{margin:0}
+.land .hbrand h1{margin:0;color:var(--ink);font-weight:800;font-size:clamp(60px,11vw,164px);line-height:.92;letter-spacing:-.06em;white-space:nowrap}
+.land .hbrand .slogan{margin:14px 0 0;color:var(--ink);font-weight:300;font-style:italic;font-size:clamp(22px,3vw,42px);line-height:1.15;letter-spacing:-.03em;max-width:20ch}
+[data-theme=dark] .land .hbrand h1,[data-theme=dark] .land .hbrand .slogan{color:var(--seal)}
+.land .hbrand h1 .lt{display:inline-block;}
+
+.lpanel{transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.lstack{display:grid;margin-top:clamp(18px,3vh,34px);width:100%}
+@media(min-width:600px){.lstack{margin-top:calc(clamp(18px,3vh,34px) + 76px)}}
+.lstack>.lpanel{grid-area:1/1;align-self:start;justify-self:start;width:min(36ch,44vw)}
+.lstack>.lpanel.cap.right{justify-self:end;transform:translateX(30px)}
+.lstack>.lpanel.cap{height:0;overflow:visible}
+.lstack>.lpanel.acts{grid-area:2/1;transition:none}
+.lstack{grid-template-columns:minmax(0,1fr)}
+.lpanel.acts .btn{max-width:100%}
+/* the buttons never leave: while the cube plays in the background they sit in the top-right corner */
+.land[data-bg="1"] .lpanel.acts{position:absolute;bottom:26px;left:0;right:0;margin-inline:auto;z-index:4;width:max-content;max-width:calc(100% - 32px)}
+.land[data-bg="1"] .lpanel.acts .row{flex-wrap:nowrap}
+.land[data-bg="1"] .lpanel.acts .btn{padding:10px 18px;font-size:14px;min-width:0}
+.land[data-bg="1"] .lpanel.acts .btn:first-child{flex:none}
+.lpanel.lead{margin:0;max-width:none}
+.lpanel .lead-t{margin:0 0 20px;font-size:clamp(17px,1.5vw,21px);line-height:1.5;color:var(--muted)}
+.lpanel .row{display:flex;flex-wrap:wrap;gap:10px}
+.land[data-bg="1"] .lpanel.lead{opacity:0;transform:translateX(-30px);pointer-events:none}
+
+.lpanel.cap{padding:0;transform:translateX(-30px);opacity:0;pointer-events:none;filter:blur(.7px)}
+.lpanel.cap h2{margin:0 0 8px;font-size:clamp(24px,2.6vw,38px);line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.lpanel.cap p{margin:0 0 8px;font-size:clamp(15px,1.25vw,18px);line-height:1.5;color:var(--muted)}
+.lpanel.cap .sum{margin-top:10px;font-weight:800;font-size:clamp(20px,2vw,28px);color:var(--pink-ink)}
+.lpanel.cap .row{margin-top:14px}
+[data-theme=dark] .lpanel.cap h2{color:var(--seal)}
+.land[data-cap="1"] .cap[data-i="1"],.land[data-cap="2"] .cap[data-i="2"],.land[data-cap="3"] .cap[data-i="3"],.land[data-cap="4"] .cap[data-i="4"]{opacity:.7;transform:none;pointer-events:auto}
+
+.land .sr,.land-host .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media(max-width:599px){
+  .land{min-height:max(660px,calc(100svh - 98px))}
+  .land-ui{padding:84px 20px 76px}
+  .land .hbrand h1{font-size:clamp(56px,17vw,92px)}
+  .land .hbrand .slogan{font-size:clamp(19px,5vw,26px)}
+  .lstack>.lpanel,.lstack>.lpanel.cap.right{width:100%;max-width:44ch;justify-self:start}
+  .lstack>.lpanel.cap.right{transform:translateX(-30px)}
+  .land[data-bg="1"] .lpanel.acts{bottom:22px;left:20px;right:20px;width:auto;margin-inline:0}
+  .land[data-bg="1"] .lpanel.acts .row{justify-content:center}
+  .land[data-cap="1"] .cap[data-i="1"],.land[data-cap="3"] .cap[data-i="3"]{transform:none}
+      }
+@media(prefers-reduced-motion:reduce){.land .hbrand,.lpanel{transition:none}.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:1}}
+
+@media(min-width:600px) and (max-width:1240px){.land-ui{padding-inline:20px}}
+@media(min-width:600px) and (max-width:899px){.lstack>.lpanel{width:40vw}.land .hbrand h1{font-size:clamp(60px,10.5vw,100px)}.land .hbrand .slogan{font-size:clamp(20px,3.4vw,30px)}}
+
+/* the two buttons under the slogan: white and blue glass */
+.land .lpanel .row .btn{border:1px solid rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);font-weight:800;position:relative;overflow:hidden;isolation:isolate;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.land .lpanel .row .btn::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:46%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none;z-index:-1}
+.land .lpanel .row .btn:not(.ghost){background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(226,240,252,.82))!important;color:#072D59!important;box-shadow:inset 0 -9px 16px rgba(110,165,230,.32),0 12px 30px rgba(3,20,46,.34)!important}
+.land .lpanel .row .btn.ghost{background:linear-gradient(180deg,rgba(104,166,240,.96),rgba(38,100,196,.88))!important;color:#fff!important;box-shadow:inset 0 -9px 16px rgba(8,40,110,.35),0 12px 30px rgba(3,20,46,.34)!important}
+.land .lpanel .row .btn span{color:inherit!important}
+:root:not([data-theme=dark]) .land .lpanel .row .btn:not(.ghost){background:linear-gradient(180deg,rgba(40,110,205,.97),rgba(11,63,124,.92))!important;color:#fff!important;box-shadow:inset 0 -9px 16px rgba(3,25,70,.4),0 12px 28px rgba(11,63,124,.35)!important}
+:root:not([data-theme=dark]) .land .lpanel .row .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(226,240,252,.9))!important;color:#0B3F7C!important;border-color:rgba(11,63,124,.3)!important;box-shadow:inset 0 -9px 16px rgba(110,165,230,.3),0 12px 28px rgba(11,63,124,.22)!important}
+.land .lpanel .row .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* the opening starts when the scene is ready (data-go), not when the page is first drawn */
+.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:0}
+@media(prefers-reduced-motion:reduce){.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:1}}
