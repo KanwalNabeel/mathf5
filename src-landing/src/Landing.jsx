@@ -24,8 +24,10 @@ export default function Landing({ opts, api }) {
   useEffect(() => {
     const el = root.current; let last = '';
     const measure = () => {
-      const a = el.querySelector('.lpanel.acts'); if (!a || el.dataset.bg === '1') return;
-      api.reserve = Math.max(0, a.getBoundingClientRect().bottom - el.getBoundingClientRect().top);
+      /* offsets, not getBoundingClientRect: the buttons or captions may be mid-move with a transform on them */
+      const a = el.querySelector('.lpanel.acts'), tx = el.querySelector('.ltext'); if (!a || !tx) return;
+      if (el.dataset.bg !== '1') { const r = a.offsetTop + a.offsetHeight; if (r > 0 && r < el.clientHeight * .85) api.reserve = r; }
+      api.caps = [...el.querySelectorAll('.lpanel.cap')].map(c => tx.offsetTop + c.offsetTop + c.offsetHeight);   /* where each caption ends, from the top of the panel */
     };
     measure(); const mro = new ResizeObserver(measure); mro.observe(el); mro.observe(el.querySelector('.lstack'));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);

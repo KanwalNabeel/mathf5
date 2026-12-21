@@ -90,3 +90,12 @@
 
 /* plain hero (data saver, low-memory devices, or if the 3D scene cannot load) */
 .land-ui>.lpanel.lead{margin-top:clamp(18px,3vh,30px)}
+
+/* phones: captions in the background stay readable over the light wave of the background */
+@media(max-width:599px){
+  .lpanel.cap h2,.lpanel.cap p{filter:none;text-shadow:0 1px 14px rgba(3,14,32,.6)}
+  .land[data-cap="1"] .cap[data-i="1"],.land[data-cap="2"] .cap[data-i="2"],.land[data-cap="3"] .cap[data-i="3"],.land[data-cap="4"] .cap[data-i="4"]{opacity:.95}
+  [data-theme=dark] .lpanel.cap p{color:#C7DCF0}
+  :root:not([data-theme=dark]) .lpanel.cap h2,:root:not([data-theme=dark]) .lpanel.cap p{text-shadow:0 1px 14px rgba(255,255,255,.7)}
+  .land[data-bg="1"] .land-cubes{filter:blur(.5px) saturate(.95)}
+}

@@ -32,15 +32,23 @@ export default function Scene({ api }) {
     api.ui(s, words(s.gap));
     const desk = size.width >= 600, mid = size.width < 900, vw = viewport.width, vh = viewport.height;
     /* wide screens: cube right of the words. Narrow panes and phones: cube big, on the right, below the words */
-    const fit0 = desk ? Math.min(vw * (mid ? .5 : .47), vh * .68) : Math.min(vw * .80, vh * .44), bgR = desk ? Math.min(vw * (mid ? .46 : .56), vh * .86) : Math.min(vw * .66, vh * .30), bgL = desk ? Math.min(vw * (mid ? .38 : .42), vh * .60) : bgR;
+    /* phones, cube in the background: it fills the space between the caption that is showing and the buttons at the bottom */
+    let bgP = Math.min(vw * .66, vh * .30), byP = -vh * .3;
+    if (!desk && api.caps && api.caps.length) {
+      const target = api.caps[Math.max(0, Math.min(3, s.cap - 1))];
+      api.cb = api.cb === undefined ? target : api.cb + (target - api.cb) * (1 - Math.exp(-Math.min(dt, .1) * 3));
+      const k = vh / size.height, room = Math.max(120, size.height - api.cb - 14 - 86);
+      bgP = Math.min(vw * .80, room * k * .95); byP = vh * .5 - (api.cb + 14 + room / 2) * k;
+    }
+    const fit0 = desk ? Math.min(vw * (mid ? .5 : .47), vh * .68) : Math.min(vw * .80, vh * .44), bgR = desk ? Math.min(vw * (mid ? .46 : .56), vh * .86) : bgP, bgL = desk ? Math.min(vw * (mid ? .38 : .42), vh * .60) : bgR;
     /* phones: the cube takes the space under the words and buttons, whatever their height */
     let pFit = fit0, pY = -vh * .23;
     if (!desk && api.reserve > 0) {
-      const k = vh / size.height, room = Math.max(110, size.height - api.reserve - 36);
-      pFit = Math.min(vw * .80, room * k * .92); pY = vh * .5 - (api.reserve + 14 + room / 2) * k;
+      const k = vh / size.height, room = Math.max(110, size.height - api.reserve - 76);
+      pFit = Math.min(vw * .78, room * k * .56); pY = vh * .5 - (api.reserve + 54 + room / 2) * k;
     }
-    const back = s.back, [sd, up] = s.gap, spread = 1 + ((sd + up) / 2 - 1) * .8, sf = api.bx === undefined ? 0 : Math.max(0, Math.min(1, -api.bx / (desk ? vw * (mid ? .23 : .21) : vw * .06))), bgFit = mix(bgR, bgL, sf), base = mix(pFit, bgFit, back) / 4.6 / spread;
-    const fx = desk ? vw * (mid ? .245 : .225) : vw * (mid ? .15 : .08), fy = desk ? (mid ? vh * .1 : -vh * .02) : pY, by = desk ? mix(0, -vh * .24, sf) : -vh * .3;
+    const back = s.back, [sd, up] = s.gap, spread = Math.max(desk ? 0 : 1, 1 + ((sd + up) / 2 - 1) * .8), sf = api.bx === undefined ? 0 : Math.max(0, Math.min(1, -api.bx / (desk ? vw * (mid ? .23 : .21) : vw * .06))), bgFit = mix(bgR, bgL, sf), base = mix(pFit, bgFit, back) / 4.6 / spread;
+    const fx = desk ? vw * (mid ? .245 : .225) : vw * (mid ? .15 : .03), fy = desk ? (mid ? vh * .1 : -vh * .02) : pY, by = desk ? mix(0, -vh * .24, sf) : byP;
     const push = desk ? 76 * (vh / size.height) * (1 - back) : 0;       /* the cube and the words under the slogan sit about 2 cm lower */
     const land = s.name === 'land' ? 1 - bounce(s.drop) : 0, slide = s.name === 'land' ? Math.pow(1 - Math.min(1, s.drop), 2) : 0;
     const g = group.current; if (!g) return;
