@@ -20,10 +20,11 @@
 .lpanel{transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .lstack{display:grid;margin-top:clamp(18px,3vh,34px);width:100%}
 @media(min-width:600px){.lstack{margin-top:calc(clamp(18px,3vh,34px) + 76px)}}
-.lstack>.lpanel{grid-area:1/1;align-self:start;justify-self:start;width:min(36ch,44vw)}
-.lstack>.lpanel.cap.right{justify-self:end;transform:translateX(30px)}
-.lstack>.lpanel.cap{height:0;overflow:visible}
-.lstack>.lpanel.acts{grid-area:2/1;transition:none}
+.ltext{grid-area:1/1;position:relative;width:100%}
+.ltext>.lpanel{width:min(36ch,44vw)}
+.ltext>.lpanel.cap{position:absolute;top:0;left:0}
+.ltext>.lpanel.cap.right{left:auto;right:0;transform:translateX(30px)}
+.lstack>.lpanel.acts{grid-area:2/1;transition:none;width:min(36ch,44vw);justify-self:start}
 .lstack{grid-template-columns:minmax(0,1fr)}
 .lpanel.acts .btn{max-width:100%}
 /* the buttons never leave: while the cube plays in the background they sit in the top-right corner */
@@ -36,7 +37,8 @@
 .lpanel .row{display:flex;flex-wrap:wrap;gap:10px}
 .land[data-bg="1"] .lpanel.lead{opacity:0;transform:translateX(-30px);pointer-events:none}
 
-.lpanel.cap{padding:0;transform:translateX(-30px);opacity:0;pointer-events:none;filter:blur(.7px)}
+.lpanel.cap{padding:0;transform:translateX(-30px);opacity:0;pointer-events:none}
+.lpanel.cap h2,.lpanel.cap p{filter:blur(.7px)}
 .lpanel.cap h2{margin:0 0 8px;font-size:clamp(24px,2.6vw,38px);line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
 .lpanel.cap p{margin:0 0 8px;font-size:clamp(15px,1.25vw,18px);line-height:1.5;color:var(--muted)}
 .lpanel.cap .sum{margin-top:10px;font-weight:800;font-size:clamp(20px,2vw,28px);color:var(--pink-ink)}
@@ -47,12 +49,17 @@
 .land .sr,.land-host .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media(max-width:599px){
-  .land{min-height:max(660px,calc(100svh - 98px))}
-  .land-ui{padding:84px 20px 76px}
+  .land{min-height:max(620px,calc(100svh - 98px))}
+  .land-ui{padding:66px 20px 76px}
+  .lpanel.acts .row{flex-wrap:nowrap}
+  .lpanel.acts .btn:first-child{flex:none}
+  .lpanel.acts .btn:not(:first-child){flex:1;min-width:0}
+  .lpanel.lead .lead-t{margin-bottom:16px}
   .land .hbrand h1{font-size:clamp(56px,17vw,92px)}
   .land .hbrand .slogan{font-size:clamp(19px,5vw,26px)}
-  .lstack>.lpanel,.lstack>.lpanel.cap.right{width:100%;max-width:44ch;justify-self:start}
-  .lstack>.lpanel.cap.right{transform:translateX(-30px)}
+  .ltext>.lpanel,.ltext>.lpanel.cap.right{width:100%;max-width:44ch}
+  .lstack>.lpanel.acts{width:100%;max-width:none}
+  .ltext>.lpanel.cap.right{left:0;right:auto;transform:translateX(-30px)}
   .land[data-bg="1"] .lpanel.acts{bottom:22px;left:20px;right:20px;width:auto;margin-inline:0}
   .land[data-bg="1"] .lpanel.acts .row{justify-content:center}
   .land[data-cap="1"] .cap[data-i="1"],.land[data-cap="3"] .cap[data-i="3"]{transform:none}
@@ -60,7 +67,7 @@
 @media(prefers-reduced-motion:reduce){.land .hbrand,.lpanel{transition:none}.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:1}}
 
 @media(min-width:600px) and (max-width:1240px){.land-ui{padding-inline:20px}}
-@media(min-width:600px) and (max-width:899px){.lstack>.lpanel{width:40vw}.land .hbrand h1{font-size:clamp(60px,10.5vw,100px)}.land .hbrand .slogan{font-size:clamp(20px,3.4vw,30px)}}
+@media(min-width:600px) and (max-width:899px){.ltext>.lpanel,.lstack>.lpanel.acts{width:40vw}.land .hbrand h1{font-size:clamp(60px,10.5vw,100px)}.land .hbrand .slogan{font-size:clamp(20px,3.4vw,30px)}}
 
 /* the two buttons under the slogan: white and blue glass */
 .land .lpanel .row .btn{border:1px solid rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);font-weight:800;position:relative;overflow:hidden;isolation:isolate;white-space:nowrap;text-overflow:ellipsis;max-width:100%}

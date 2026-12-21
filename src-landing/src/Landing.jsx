@@ -23,6 +23,13 @@ export default function Landing({ opts, api }) {
 
   useEffect(() => {
     const el = root.current; let last = '';
+    const measure = () => {
+      const a = el.querySelector('.lpanel.acts'); if (!a || el.dataset.bg === '1') return;
+      api.reserve = Math.max(0, a.getBoundingClientRect().bottom - el.getBoundingClientRect().top);
+    };
+    measure(); const mro = new ResizeObserver(measure); mro.observe(el); mro.observe(el.querySelector('.lstack'));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    api.measure = measure;
     api.go = () => { if (el.dataset.go === '1') return; opening(el); };
     const off = springButtons(el);
     const safety = setTimeout(() => { api.ready = true; api.go(); }, 4000);
@@ -30,7 +37,7 @@ export default function Landing({ opts, api }) {
       const key = `${s.cap}|${s.back > .5 ? 1 : 0}`;
       if (key !== last) {
         const bg = s.back > .5 ? '1' : '0', moves = last !== '' && el.dataset.bg !== bg, acts = el.querySelector('.lpanel.acts'), first = moves && acts ? acts.getBoundingClientRect() : null;
-        last = key; el.dataset.cap = s.cap; el.dataset.bg = bg;
+        last = key; el.dataset.cap = s.cap; el.dataset.bg = bg; if (bg === '0') requestAnimationFrame(measure);
         if (first) glide(acts, first);
       }
       
@@ -38,7 +45,7 @@ export default function Landing({ opts, api }) {
     const io = new IntersectionObserver(([e]) => { api.visible = e.isIntersecting; }, { threshold: 0 }); io.observe(el);
     const mo = new MutationObserver(() => setMode(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) { setGl(false); api.ready = true; api.go(); } } catch (e) { setGl(false); api.ready = true; api.go(); }
-    return () => { off(); io.disconnect(); mo.disconnect(); clearTimeout(safety); };
+    return () => { mro.disconnect(); off(); io.disconnect(); mo.disconnect(); clearTimeout(safety); };
   }, [api]);
 
   const pal = PALETTE[mode];
@@ -64,12 +71,14 @@ export default function Landing({ opts, api }) {
           <p className="slogan">{opts.slogan}</p>
         </div>
         <div className="lstack">
-        <section className="lpanel lead" aria-label="Welcome"><p className="lead-t">{opts.lead}</p></section>
-        {CAPS.map((c, i) => (
-          <section key={i} className={`lpanel cap ${c.side}`} data-i={i + 1}>
-            <h2>{c.h}</h2><p>{c.p}</p>{c.s && <p className="sum">{c.s}</p>}
-          </section>
-        ))}
+        <div className="ltext">
+          <section className="lpanel lead" aria-label="Welcome"><p className="lead-t">{opts.lead}</p></section>
+          {CAPS.map((c, i) => (
+            <section key={i} className={`lpanel cap ${c.side}`} data-i={i + 1}>
+              <h2>{c.h}</h2><p>{c.p}</p>{c.s && <p className="sum">{c.s}</p>}
+            </section>
+          ))}
+        </div>
         <div className="lpanel acts" role="group" aria-label="Where to start"><div className="row" dangerouslySetInnerHTML={{ __html: opts.buttons }} /></div>
         </div>
       </div>

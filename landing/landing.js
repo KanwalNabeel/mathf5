@@ -35760,27 +35760,32 @@ function E2({ api: e }) {
 		!e.ready && ++e.fc >= 8 && c < .05 && (e.ready = !0, e.go && e.go());
 		let l = e.tick(c), u = v2(l);
 		e.state = u, e.ui(u, y2(u.gap));
-		let d = n.width >= 600, f = n.width < 900, p = t.width, m = t.height, h = d ? Math.min(p * (f ? .5 : .47), m * .68) : Math.min(p * .8, m * .44), g = d ? Math.min(p * (f ? .46 : .56), m * .86) : Math.min(p * .66, m * .3), _ = d ? Math.min(p * (f ? .38 : .42), m * .6) : g, v = u.back, [y, b] = u.gap, x = 1 + ((y + b) / 2 - 1) * .8, S = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), C = a2(h, a2(g, _, S), v) / 4.6 / x, w = d ? p * (f ? .245 : .225) : p * (f ? .15 : .08), T = d ? f ? m * .1 : -m * .02 : -m * .23, E = d ? a2(0, -m * .24, S) : -m * .3, D = d ? 76 * (m / n.height) * (1 - v) : 0, O = u.name === "land" ? 1 - T2(u.drop) : 0, k = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, A = r.current;
-		if (!A) return;
-		let j = [
+		let d = n.width >= 600, f = n.width < 900, p = t.width, m = t.height, h = d ? Math.min(p * (f ? .5 : .47), m * .68) : Math.min(p * .8, m * .44), g = d ? Math.min(p * (f ? .46 : .56), m * .86) : Math.min(p * .66, m * .3), _ = d ? Math.min(p * (f ? .38 : .42), m * .6) : g, v = h, y = -m * .23;
+		if (!d && e.reserve > 0) {
+			let t = m / n.height, r = Math.max(110, n.height - e.reserve - 36);
+			v = Math.min(p * .8, r * t * .92), y = m * .5 - (e.reserve + 14 + r / 2) * t;
+		}
+		let b = u.back, [x, S] = u.gap, C = 1 + ((x + S) / 2 - 1) * .8, w = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), T = a2(g, _, w), E = a2(v, T, b) / 4.6 / C, D = d ? p * (f ? .245 : .225) : p * (f ? .15 : .08), O = d ? f ? m * .1 : -m * .02 : y, k = d ? a2(0, -m * .24, w) : -m * .3, A = d ? 76 * (m / n.height) * (1 - b) : 0, j = u.name === "land" ? 1 - T2(u.drop) : 0, ee = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, te = r.current;
+		if (!te) return;
+		let M = [
 			-1,
 			-1,
 			1,
 			-1,
 			1
 		][u.cap] * (d ? p * (f ? .23 : .21) : p * .06);
-		e.bx = e.bx === void 0 ? j : e.bx + (j - e.bx) * (1 - Math.exp(-Math.min(c, .1) * 3.2));
-		let ee = Math.sin(l * .55) * m * .014 * v;
-		A.position.set(a2(w, e.bx, v) + k * p * .75, a2(T, E, v) - D + ee + u.hop * m * .12 + O * m * .06, -v * 2.2);
-		let te = 1 + u.hop * .05;
-		A.scale.setScalar(C * te), A.rotation.set(.5, vn.degToRad(u.spin + k * 220), 0);
+		e.bx = e.bx === void 0 ? M : e.bx + (M - e.bx) * (1 - Math.exp(-Math.min(c, .1) * 3.2));
+		let ne = Math.sin(l * .55) * m * .014 * b;
+		te.position.set(a2(D, e.bx, b) + ee * p * .75, a2(O, k, b) - A + ne + u.hop * m * .12 + j * m * .06, -b * 2.2);
+		let re = 1 + u.hop * .05;
+		te.scale.setScalar(E * re), te.rotation.set(.5, vn.degToRad(u.spin + ee * 220), 0);
 		for (let e = 0; e < 27; e++) {
 			let [t, n, r] = o[e], a = i.current[e];
-			a && a.position.set(t * y * C2, n * b * C2, r * y * C2);
+			a && a.position.set(t * x * C2, n * S * C2, r * x * C2);
 		}
-		let M = a2(1, .62, v) * (u.name === "land" ? Math.min(1, u.drop * 3) : 1);
+		let ie = a2(1, .62, b) * (u.name === "land" ? Math.min(1, u.drop * 3) : 1);
 		a.forEach((e) => e.forEach((e) => {
-			e.opacity = M;
+			e.opacity = ie;
 		}));
 	}), /* @__PURE__ */ (0, Z.jsx)("group", {
 		ref: r,
@@ -39486,26 +39491,31 @@ var W9 = [
 function q9({ opts: e, api: t }) {
 	let n = (0, v.useRef)(), [r, i] = (0, v.useState)(document.documentElement.dataset.theme === "dark" ? "dark" : "light"), [a, o] = (0, v.useState)(!0), [s, c] = (0, v.useState)(1.6);
 	(0, v.useEffect)(() => {
-		let e = n.current, r = "";
-		t.go = () => {
+		let e = n.current, r = "", a = () => {
+			let n = e.querySelector(".lpanel.acts");
+			n && e.dataset.bg !== "1" && (t.reserve = Math.max(0, n.getBoundingClientRect().bottom - e.getBoundingClientRect().top));
+		};
+		a();
+		let s = new ResizeObserver(a);
+		s.observe(e), s.observe(e.querySelector(".lstack")), document.fonts && document.fonts.ready && document.fonts.ready.then(a), t.measure = a, t.go = () => {
 			e.dataset.go !== "1" && V9(e);
 		};
-		let a = H9(e), s = setTimeout(() => {
+		let c = H9(e), l = setTimeout(() => {
 			t.ready = !0, t.go();
 		}, 4e3);
 		t.ui = (t, n) => {
 			let i = `${t.cap}|${+(t.back > .5)}`;
 			if (i !== r) {
-				let n = t.back > .5 ? "1" : "0", a = r !== "" && e.dataset.bg !== n, o = e.querySelector(".lpanel.acts"), s = a && o ? o.getBoundingClientRect() : null;
-				r = i, e.dataset.cap = t.cap, e.dataset.bg = n, s && U9(o, s);
+				let n = t.back > .5 ? "1" : "0", o = r !== "" && e.dataset.bg !== n, s = e.querySelector(".lpanel.acts"), c = o && s ? s.getBoundingClientRect() : null;
+				r = i, e.dataset.cap = t.cap, e.dataset.bg = n, n === "0" && requestAnimationFrame(a), c && U9(s, c);
 			}
 		};
-		let c = new IntersectionObserver(([e]) => {
+		let u = new IntersectionObserver(([e]) => {
 			t.visible = e.isIntersecting;
 		}, { threshold: 0 });
-		c.observe(e);
-		let l = new MutationObserver(() => i(document.documentElement.dataset.theme === "dark" ? "dark" : "light"));
-		l.observe(document.documentElement, {
+		u.observe(e);
+		let d = new MutationObserver(() => i(document.documentElement.dataset.theme === "dark" ? "dark" : "light"));
+		d.observe(document.documentElement, {
 			attributes: !0,
 			attributeFilter: ["data-theme"]
 		});
@@ -39516,7 +39526,7 @@ function q9({ opts: e, api: t }) {
 			o(!1), t.ready = !0, t.go();
 		}
 		return () => {
-			a(), c.disconnect(), l.disconnect(), clearTimeout(s);
+			s.disconnect(), c(), u.disconnect(), d.disconnect(), clearTimeout(l);
 		};
 	}, [t]);
 	let l = G9[r];
@@ -39610,16 +39620,16 @@ function q9({ opts: e, api: t }) {
 					})]
 				}), /* @__PURE__ */ (0, Z.jsxs)("div", {
 					className: "lstack",
-					children: [
-						/* @__PURE__ */ (0, Z.jsx)("section", {
+					children: [/* @__PURE__ */ (0, Z.jsxs)("div", {
+						className: "ltext",
+						children: [/* @__PURE__ */ (0, Z.jsx)("section", {
 							className: "lpanel lead",
 							"aria-label": "Welcome",
 							children: /* @__PURE__ */ (0, Z.jsx)("p", {
 								className: "lead-t",
 								children: e.lead
 							})
-						}),
-						W9.map((e, t) => /* @__PURE__ */ (0, Z.jsxs)("section", {
+						}), W9.map((e, t) => /* @__PURE__ */ (0, Z.jsxs)("section", {
 							className: `lpanel cap ${e.side}`,
 							"data-i": t + 1,
 							children: [
@@ -39630,17 +39640,16 @@ function q9({ opts: e, api: t }) {
 									children: e.s
 								})
 							]
-						}, t)),
-						/* @__PURE__ */ (0, Z.jsx)("div", {
-							className: "lpanel acts",
-							role: "group",
-							"aria-label": "Where to start",
-							children: /* @__PURE__ */ (0, Z.jsx)("div", {
-								className: "row",
-								dangerouslySetInnerHTML: { __html: e.buttons }
-							})
+						}, t))]
+					}), /* @__PURE__ */ (0, Z.jsx)("div", {
+						className: "lpanel acts",
+						role: "group",
+						"aria-label": "Where to start",
+						children: /* @__PURE__ */ (0, Z.jsx)("div", {
+							className: "row",
+							dangerouslySetInnerHTML: { __html: e.buttons }
 						})
-					]
+					})]
 				})]
 			})
 		]
