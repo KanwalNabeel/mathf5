@@ -57,7 +57,6 @@
   const masteredCount = () => Object.keys(M.topics).filter(id => status(id) === 'mastered').length;
 
   const reelCard = (g, dup) => { const st = gradeStats(g.g); return `<li><a class="rcard" ${dup ? 'tabindex="-1" ' : ''}href="#grade-${g.g}"><span class="rtop"><b>Grade ${g.g}</b><em>${st.n} topics</em></span>
-      <span class="rod" style="--n:${g.g};--rod:${ROD[g.g - 1]}" aria-hidden="true">${'<i></i>'.repeat(g.g)}</span>
       <span class="rstage">${g.stage}</span><span class="rdone">${st.p ? `${st.m} of ${st.n} mastered` : 'Not started yet'}</span></a></li>`; };
   const reel = () => `<section class="reel" aria-labelledby="reel-h"><div class="rhead"><h2 id="reel-h">What you can learn</h2><div class="rtools"><a class="more" href="#content">See all grades</a></div></div>
     <div class="rwin"><div class="rtrack"><ul class="rset">${M.grades.map(g => reelCard(g, false)).join('')}</ul><ul class="rset" aria-hidden="true">${M.grades.map(g => reelCard(g, true)).join('')}</ul></div></div></section>`;
