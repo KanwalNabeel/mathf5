@@ -65,8 +65,7 @@
     const last = store.last && M.topics[store.last], m = masteredCount(), started = Object.keys(store.t).some(id => M.topics[id] && store.t[id].n);
     return `<section class="band pband" aria-labelledby="prog-h"><div class="phd"><h2 id="prog-h">Your progress</h2><a class="more" href="#progress">Full report</a></div>
       <div class="pgrid"><div class="stats"><div class="stat"><b>${m}</b><span>of ${Object.keys(M.topics).length} topics mastered</span></div><div class="stat"><b>${started ? accuracy() + '%' : '0%'}</b><span>recent accuracy</span></div><div class="stat"><b>${store.xp || 0}</b><span>XP</span></div></div>
-      <div class="pgrades">${M.grades.map(g => { const s = gradeStats(g.g), [a, b] = gcol(g.g); return `<a href="#grade-${g.g}" class="pg" style="--c1:${a};--c2:${b}"><span>Grade ${g.g}</span><div class="bar" role="img" aria-label="Grade ${g.g}: ${s.p}% mastered"><i style="width:${s.p}%"></i></div><span>${s.p}%</span></a>`; }).join('')}</div>
-      <div class="pnext">${last ? `<p class="note">Where you stopped</p><a class="btn" href="#topic-${last.id}">${esc(last.title)}</a>` : `<p class="note">You have not started yet. Pick a grade and your progress will show up here, saved on this device.</p><a class="btn" href="#content">Choose a grade</a>`}</div></div></section>`;
+      <div class="pgrades">${M.grades.map(g => { const s = gradeStats(g.g), [a, b] = gcol(g.g); return `<a href="#grade-${g.g}" class="pg" style="--c1:${a};--c2:${b}"><span>Grade ${g.g}</span><div class="bar" role="img" aria-label="Grade ${g.g}: ${s.p}% mastered"><i style="width:${s.p}%"></i></div><span>${s.p}%</span></a>`; }).join('')}</div></div></section>`;
   };
 
   const aboutBand = () => `<section class="band abband" aria-labelledby="ab-h"><div><h2 id="ab-h">About Mathf5</h2><p class="purpose">Our purpose is to help every student from Grade 1 to Grade 10 understand maths, not just memorise it.</p>

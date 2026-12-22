@@ -377,14 +377,14 @@ nav a.icon:hover,nav a.icon.on{background:var(--accent-soft);color:var(--accent)
 .rdone{font-size:14px;font-weight:600}
 .pband{margin-top:clamp(48px,7vw,88px)}
 .pband .phd{padding-inline:0;margin-bottom:20px}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"stats grades" "next grades";gap:24px 48px;align-items:start}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"stats grades";gap:24px 48px;align-items:start}
 .pgrid .stats{grid-area:stats;margin:0}.pgrades{grid-area:grades;display:grid;gap:10px}.pnext{grid-area:next;display:grid;gap:10px;justify-items:start}
 .pg{display:grid;grid-template-columns:70px 1fr 44px;gap:12px;align-items:center;font-size:14px;font-weight:600}
 .pg span:last-child{text-align:right;color:var(--muted)}
 .abband{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,72px);margin-top:clamp(48px,7vw,88px);margin-bottom:clamp(48px,7vw,88px);align-items:start}
 .abband .purpose{margin-top:14px}.abband .row{margin-top:20px}
 .vals{list-style:none;margin:0;padding:0;display:grid;gap:20px}.vals h3{font-size:19px;margin:0 0 4px}.vals p{margin:0;color:var(--muted);font-size:15px}
-@media(max-width:760px){.pgrid,.abband{grid-template-columns:1fr;grid-template-areas:"stats" "grades" "next"}.rcard{width:220px}}
+@media(max-width:760px){.pgrid,.abband{grid-template-columns:1fr;grid-template-areas:"stats" "grades"}.rcard{width:220px}}
 @media(prefers-reduced-motion:reduce){.rset[aria-hidden]{display:none}.rwin{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rtrack{animation:none;transform:none}#reel-pause{display:none}}
 
 /* ---- search ---- */
