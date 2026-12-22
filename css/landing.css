@@ -62,7 +62,7 @@
   .ltext>.lpanel.cap.right{left:0;right:auto;transform:translateX(-30px)}
   .land[data-bg="1"] .lpanel.acts{bottom:22px;left:20px;right:20px;width:auto;margin-inline:0}
   .land[data-bg="1"] .lpanel.acts .row{justify-content:center}
-  .land[data-cap="1"] .cap[data-i="1"],.land[data-cap="3"] .cap[data-i="3"]{transform:none}
+  .land[data-cap="1"] .cap[data-i="1"],.land[data-cap="3"] .cap[data-i="3"],.land[data-cap="4"] .cap[data-i="4"]{transform:none}
       }
 @media(prefers-reduced-motion:reduce){.land .hbrand,.lpanel{transition:none}.land[data-go="0"] .hbrand h1 .lt,.land[data-go="0"] .hbrand .slogan,.land[data-go="0"] .lpanel.lead,.land[data-go="0"] .lpanel.acts{opacity:1}}
 

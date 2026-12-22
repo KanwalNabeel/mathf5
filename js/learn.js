@@ -61,7 +61,7 @@ M.rich = M.rich || {};
       tall = Math.max(tall, card.offsetHeight); card.style.minHeight = tall ? tall + 'px' : '';   /* the card never gets shorter, so nothing below it jumps */
       card.className = 'lcard enter-card'; card.innerHTML = '';
       const inner = document.createElement('div'); card.appendChild(inner);
-      if (c.k === 'hook') hook(inner); else if (c.k === 'watch') { player = M.player(inner, M.fullLesson(t)); inner.insertAdjacentHTML('beforeend', '<div class="vid-foot"><button class="btn ghost sm" id="another">Watch with new examples</button></div>'); inner.querySelector('#another').onclick = () => draw(); }
+      if (c.k === 'hook') hook(inner); else if (c.k === 'watch') { player = M.player(inner, M.fullLesson(t)); }
       else if (c.k === 'play') { inner.innerHTML = `<h3 class="lh">Now you play with it</h3><p class="lp">${R.play || 'Move the sliders and watch what changes.'}</p><div id="wid"></div>`; const fn = M.lessons[t.lesson.type]; if (fn && t.lesson.type !== 'worked') fn(inner.querySelector('#wid'), t.lesson, t); else M.lessons.worked(inner.querySelector('#wid'), t.lesson, t); }
       else if (c.k === 'check') check(inner);
       else if (c.k === 'mistake') inner.innerHTML = `<div class="warn"><div class="warn-ic">⚠️</div><div><h3 class="lh">Watch out!</h3><p class="lp">${R.mistake}</p></div></div>${R.mistakeEx ? `<div class="mex">${R.mistakeEx}</div>` : ''}`;

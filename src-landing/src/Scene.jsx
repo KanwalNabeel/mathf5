@@ -45,7 +45,7 @@ export default function Scene({ api }) {
     let pFit = fit0, pY = -vh * .23;
     if (!desk && api.reserve > 0) {
       const k = vh / size.height, room = Math.max(110, size.height - api.reserve - 76);
-      pFit = Math.min(vw * .78, room * k * .56); pY = vh * .5 - (api.reserve + 54 + room / 2) * k;
+      pFit = Math.min(vw * .78, room * k * .86); pY = vh * .5 - (api.reserve + 54 + room / 2) * k;
     }
     const back = s.back, [sd, up] = s.gap, spread = Math.max(desk ? 0 : 1, 1 + ((sd + up) / 2 - 1) * .8), sf = api.bx === undefined ? 0 : Math.max(0, Math.min(1, -api.bx / (desk ? vw * (mid ? .23 : .21) : vw * .06))), bgFit = mix(bgR, bgL, sf), base = mix(pFit, bgFit, back) / 4.6 / spread;
     const fx = desk ? vw * (mid ? .245 : .225) : vw * (mid ? .15 : .03), fy = desk ? (mid ? vh * .1 : -vh * .02) : pY, by = desk ? mix(0, -vh * .24, sf) : byP;
@@ -53,10 +53,10 @@ export default function Scene({ api }) {
     const land = s.name === 'land' ? 1 - bounce(s.drop) : 0, slide = s.name === 'land' ? Math.pow(1 - Math.min(1, s.drop), 2) : 0;
     const g = group.current; if (!g) return;
     /* in the background the cube takes the side opposite the words, as in the old film: words right, cube left, then the other way round */
-    const want = [-1, -1, 1, -1, 1][s.cap] * (desk ? vw * (mid ? .23 : .21) : vw * .06);
+    const want = [-1, -1, 1, -1, -1][s.cap] * (desk ? vw * (mid ? .23 : .21) : vw * .06);
     api.bx = api.bx === undefined ? want : api.bx + (want - api.bx) * (1 - Math.exp(-Math.min(dt, .1) * 3.2));
     const drift = Math.sin(time * .55) * vh * .014 * back;
-    g.position.set(mix(fx, api.bx, back) + slide * vw * .75, mix(fy, by, back) - push + drift + s.hop * vh * .12 + land * vh * .06, -back * 2.2);
+    g.position.set(mix(fx, api.bx, back) + slide * vw * .75, mix(fy, by, back) - push + drift + s.hop * vh * (desk ? .12 : .05) + land * vh * .06, -back * 2.2);
     const squash = 1 + s.hop * .05 - 0;
     g.scale.setScalar(base * squash);
     g.rotation.set(.5, THREE.MathUtils.degToRad(s.spin + slide * 220), 0);

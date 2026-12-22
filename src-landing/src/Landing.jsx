@@ -9,7 +9,7 @@ const CAPS = [
   { h: 'Slice it into layers', p: 'One big cube comes apart into three layers, with 9 small cubes in each.', s: '3 × 9 = 27', side: 'right' },
   { h: 'Now every piece', p: 'Count 3 along, 3 across and 3 up.', s: '3 × 3 × 3 = 27', side: 'left' },
   { h: 'Back into layers', p: 'Each layer has 3 × 3 = 9 cubes, and there are three of them.', s: '9 + 9 + 9 = 27', side: 'right' },
-  { h: 'That is volume.', p: 'Length × width × height counts the cubes inside. Every topic starts with a picture like this, then gives you questions to keep trying.', s: '', side: 'left' },
+  { h: 'That is volume.', p: 'Length × width × height counts the cubes inside. Every topic starts with a picture like this, then gives you questions to keep trying.', s: '', side: 'right' },
 ];
 const PALETTE = {
   dark: { c1: '#06152B', c2: '#0B3F7C', c3: '#2F6FC4', b: 1.0 },

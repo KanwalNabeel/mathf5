@@ -80,7 +80,7 @@
     const mins = () => Math.max(1, Math.round(scenes.reduce((a, s) => a + length(s), 0) / 60000));
     const firstOf = c => scenes.findIndex(s => s.ch === c);
     const ticks = chapters.slice(1).map(c => `<u style="left:${(firstOf(c) / N * 100).toFixed(2)}%"></u>`).join('');
-    el.innerHTML = `<div class="vid"><div class="vid-screen"><div class="vid-tag"></div><div class="vid-stage"></div><div class="vid-cap" aria-live="polite"></div></div>
+    el.innerHTML = `<div class="vid"><div class="vid-screen"><div class="vid-stage"></div><div class="vid-cap" aria-live="polite"></div></div>
       <div class="vid-seek" role="slider" tabindex="0" aria-label="Video position. Use the arrow keys to move through the lesson." aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="1"><div class="track"><i></i>${ticks}</div><span class="thumb"></span><span class="tip" aria-hidden="true"></span></div>
       <div class="vid-bar"><button class="vb prev" aria-label="Previous step">⏮</button><button class="vb play" aria-label="Pause">⏸</button><button class="vb next" aria-label="Next step">⏭</button>${canSpeak ? `<button class="vb snd" aria-pressed="${!narrate}" title="Turn the voice off or on">${narrate ? '🔊 Mute' : '🔇 Unmute'}</button>` : ''}<span class="vid-n"></span>
       <label class="vspeed">Speed <select aria-label="Playback speed">${[[0.75, 'Slower'], [1, 'Normal'], [1.25, 'Faster'], [1.5, 'Fastest']].map(([v, n]) => `<option value="${v}" ${v === speed ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -149,7 +149,7 @@
     const show = (k, o = {}) => {
       const prevS = scenes[i], first = !layer; i = k; const s = scenes[k];
       if (first || s.html !== (prevS && prevS.html) || o.force) mount(s.html, !first && prevS && prevS.ch === s.ch);
-      cap.innerHTML = `<span class="capt">${s.say}</span>`; $('.vid-tag').textContent = s.ch;
+      cap.innerHTML = `<span class="capt">${s.say}</span>`;
       $('.vid-n').textContent = `${k + 1} of ${N}, about ${mins()} min`; place(k);
       el.querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('on', b.dataset.ch === s.ch));
       if (o.silent) { stop(); hush(); return; }

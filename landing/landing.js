@@ -35770,7 +35770,7 @@ function E2({ api: e }) {
 		let _ = d ? Math.min(p * (f ? .5 : .47), m * .68) : Math.min(p * .8, m * .44), v = d ? Math.min(p * (f ? .46 : .56), m * .86) : h, y = d ? Math.min(p * (f ? .38 : .42), m * .6) : v, b = _, x = -m * .23;
 		if (!d && e.reserve > 0) {
 			let t = m / n.height, r = Math.max(110, n.height - e.reserve - 76);
-			b = Math.min(p * .78, r * t * .56), x = m * .5 - (e.reserve + 54 + r / 2) * t;
+			b = Math.min(p * .78, r * t * .86), x = m * .5 - (e.reserve + 54 + r / 2) * t;
 		}
 		let S = u.back, [C, w] = u.gap, T = Math.max(+!d, 1 + ((C + w) / 2 - 1) * .8), E = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), D = a2(v, y, E), O = a2(b, D, S) / 4.6 / T, k = d ? p * (f ? .245 : .225) : p * (f ? .15 : .03), A = d ? f ? m * .1 : -m * .02 : x, j = d ? a2(0, -m * .24, E) : g, ee = d ? 76 * (m / n.height) * (1 - S) : 0, te = u.name === "land" ? 1 - T2(u.drop) : 0, M = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, N = r.current;
 		if (!N) return;
@@ -35779,11 +35779,11 @@ function E2({ api: e }) {
 			-1,
 			1,
 			-1,
-			1
+			-1
 		][u.cap] * (d ? p * (f ? .23 : .21) : p * .06);
 		e.bx = e.bx === void 0 ? ne : e.bx + (ne - e.bx) * (1 - Math.exp(-Math.min(c, .1) * 3.2));
 		let re = Math.sin(l * .55) * m * .014 * S;
-		N.position.set(a2(k, e.bx, S) + M * p * .75, a2(A, j, S) - ee + re + u.hop * m * .12 + te * m * .06, -S * 2.2);
+		N.position.set(a2(k, e.bx, S) + M * p * .75, a2(A, j, S) - ee + re + u.hop * m * (d ? .12 : .05) + te * m * .06, -S * 2.2);
 		let ie = 1 + u.hop * .05;
 		N.scale.setScalar(O * ie), N.rotation.set(.5, vn.degToRad(u.spin + M * 220), 0);
 		for (let e = 0; e < 27; e++) {
@@ -39474,7 +39474,7 @@ var W9 = [
 		h: "That is volume.",
 		p: "Length × width × height counts the cubes inside. Every topic starts with a picture like this, then gives you questions to keep trying.",
 		s: "",
-		side: "left"
+		side: "right"
 	}
 ], G9 = {
 	dark: {

@@ -82,7 +82,7 @@
     if (liteDevice()) { host.innerHTML = landFallback(o); return; }
     let ready = false;
     const wait = setTimeout(() => { if (!ready && host.isConnected) host.innerHTML = landFallback(o); }, 6000);
-    import('../landing/landing.js?v=20261221l').then(() => {
+    import('../landing/landing.js?v=20261222a').then(() => {
       ready = true; clearTimeout(wait);
       if (!host.isConnected) return;
       M.land = window.MathfLanding.mount(host, o);
@@ -104,7 +104,6 @@
   const content = () => {
     const total = Object.keys(M.topics).length;
     const card = g => { const st = gradeStats(g.g); return `<a class="gcard" href="#grade-${g.g}"><span class="gtop"><b>Grade ${g.g}</b><em>${st.n} topics</em></span>
-      <span class="rod" style="--n:${g.g};--rod:${ROD[g.g - 1]}" aria-hidden="true">${'<i></i>'.repeat(g.g)}</span>
       <span class="strands">${Object.entries(M.strands).map(([k, v]) => `<span>${v.name}<b>${g.topics.filter(t => t.s === k).length}</b></span>`).join('')}</span>
       ${st.p ? `<span class="done">${st.m} of ${st.n} mastered</span>` : ''}</a>`; };
     show(`<div class="phead"><h1>What you can learn</h1><p>${total} topics across ${M.grades.length} grades. Choose a grade to see its topics.</p></div>
