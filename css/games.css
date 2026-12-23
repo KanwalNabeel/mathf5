@@ -59,3 +59,56 @@
 .gm-over{position:absolute;inset:0;margin:auto;border-radius:18px;background:color-mix(in srgb,var(--card) 90%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .gm-over[hidden]{display:none}
 @media (max-width:560px){.gm-rk{grid-template-columns:1fr}.gm-sky{min-height:90px;order:-1}.gm-sky .gm-moon{left:auto;right:12px;transform:none;font-size:30px;top:50%;margin-top:-18px}.gm-rocket{display:none}.gm-grid{gap:7px}}
+
+/* ---------- landing-page arcade ---------- */
+.arcade{margin-inline:calc(50% - 50vw);padding:clamp(36px,6vw,72px) calc(50vw - 50%);background:radial-gradient(1200px 500px at 85% -10%,#1b5aa8 0,transparent 60%),linear-gradient(160deg,#051f40,#0B3F7C);color:#fff;overflow:hidden}
+.arc-in{max-width:1200px;margin:0 auto;padding-inline:max(16px,0px)}
+.arc-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
+.arcade h2{margin:0;color:#fff;font-size:clamp(40px,7vw,76px);letter-spacing:-.04em;line-height:1}
+.arcade .arc-all{color:#DBF2FC;font-weight:700;text-decoration:none;border-bottom:2px solid var(--pink)}
+.arc-grid{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,2vw,22px)}
+.arc-live{grid-row:span 2;display:grid;grid-template-columns:clamp(70px,14%,110px) 1fr;gap:clamp(12px,2vw,22px);padding:clamp(14px,2.2vw,24px);border-radius:28px;background:rgba(255,255,255,.07);border:1px solid rgba(219,242,252,.25);backdrop-filter:blur(6px)}
+.arc-sky{position:relative;min-height:300px;border-radius:20px;background:linear-gradient(180deg,#0a1b3c,#16478a 65%,#4f97d3);overflow:hidden}
+.arc-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8;animation:arcTw 3s ease-in-out infinite}
+.arc-sky i:nth-child(1){left:18%;top:22%}.arc-sky i:nth-child(2){left:70%;top:36%;animation-delay:.6s}.arc-sky i:nth-child(3){left:35%;top:50%;animation-delay:1.2s}.arc-sky i:nth-child(4){left:80%;top:64%;animation-delay:1.8s}.arc-sky i:nth-child(5){left:24%;top:74%;animation-delay:2.2s}.arc-sky i:nth-child(6){left:60%;top:14%;animation-delay:.3s}
+.arc-moon{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:34px}
+.arc-rk{position:absolute;left:50%;bottom:4%;font-size:40px;transform:translateX(-50%) rotate(-45deg);transition:bottom .5s cubic-bezier(.2,.9,.3,1.25)}
+.arc-play{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.arc-streak{display:flex;gap:8px}
+.arc-streak i{width:clamp(22px,4vw,34px);height:10px;border-radius:9px;background:rgba(219,242,252,.25);transition:background .3s}
+.arc-streak i.on{background:var(--pink)}
+.arc-eq{font-size:clamp(46px,8vw,92px);font-weight:800;letter-spacing:-.04em;line-height:1.05;min-height:1.1em;color:#fff}
+.arc-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arc-o{padding:clamp(12px,2vw,18px) 8px;border-radius:16px;border:2px solid rgba(219,242,252,.35);background:rgba(255,255,255,.1);color:#fff;font:800 clamp(22px,3.6vw,32px) Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.arc-o:hover,.arc-o:focus-visible{background:rgba(255,255,255,.22);border-color:var(--pink);transform:translateY(-2px)}
+.arc-o.ok{background:#1f9d6b;border-color:#6fe0b0}.arc-o.no{background:#c2334f;border-color:#ff9bb0}
+.arc-again{grid-column:1/-1;background:var(--pink);border-color:var(--pink);color:#06152B}
+.arc-full{align-self:flex-start;color:#DBF2FC;font-weight:600;font-size:15px}
+.arc-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:170px;padding:clamp(14px,2vw,22px);border-radius:28px;text-decoration:none;color:#fff;overflow:hidden;border:1px solid rgba(219,242,252,.25);transition:transform .25s,border-color .25s}
+.arc-match{background:linear-gradient(140deg,#7b2ff0 0,#4a1fa8 100%)}
+.arc-catch{background:linear-gradient(140deg,#fd6e88 0,#c2335a 100%)}
+.arc-tile:hover,.arc-tile:focus-visible{transform:translateY(-4px) rotate(-.6deg);border-color:#fff}
+.arc-art{position:relative;flex:1;min-height:90px;display:block}
+.arc-name{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arc-name b{font-size:clamp(20px,2.6vw,28px);letter-spacing:-.02em}
+.arc-name em{font-style:normal;font-weight:800;padding:8px 18px;border-radius:99px;background:#fff;color:#072D59}
+.arc-match .arc-art{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:8px;align-content:center;justify-content:start}
+.arc-c{position:relative;aspect-ratio:1;border-radius:12px;background:#fff;color:#4a1fa8;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2vw,20px)}
+.arc-c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.arc-c.flip{background:#3a1590;border:2px solid rgba(255,255,255,.7);color:#fff;animation:arcFlip 4.5s ease-in-out infinite}
+.arc-c.two{animation-delay:.25s}
+.arc-c.flip .k{animation:arcK 4.5s infinite}.arc-c.flip .f{opacity:0;color:#4a1fa8;animation:arcF 4.5s infinite}
+.arc-c.two .k,.arc-c.two .f{animation-delay:.25s}
+.arc-c.flip.two .f{color:#4a1fa8}
+.arc-catch .arc-art{overflow:hidden}
+.arc-n{position:absolute;top:18%;width:44px;height:44px;border-radius:50%;background:#fff;color:#072D59;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;animation:arcFall 3.6s linear infinite}
+.arc-n.a{left:12%}.arc-n.b{left:42%;top:40%;animation-delay:-1.2s}.arc-n.c{left:70%;top:8%;animation-delay:-2.4s}
+.arc-bk{position:absolute;bottom:0;left:40%;font-size:38px;animation:arcSway 3.6s ease-in-out infinite}
+@keyframes arcTw{50%{opacity:.2}}
+@keyframes arcFlip{0%,35%{transform:rotateY(0)}45%{transform:rotateY(90deg)}55%,85%{transform:rotateY(0)}}
+@keyframes arcK{0%,44%{opacity:1}45%,84%{opacity:0}85%,100%{opacity:1}}
+@keyframes arcF{0%,44%{opacity:0}45%,84%{opacity:1}85%,100%{opacity:0}}
+@keyframes arcFall{from{transform:translateY(-70px)}to{transform:translateY(130px)}}
+@keyframes arcSway{0%,100%{transform:translateX(-90%)}50%{transform:translateX(110%)}}
+@media (max-width:820px){.arc-grid{grid-template-columns:1fr;grid-template-rows:none}.arc-live{grid-row:auto;grid-template-columns:64px 1fr}.arc-sky{min-height:260px}.arc-tile{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.arc-c.flip .k{opacity:1}.arc-c.flip .f{opacity:0}}

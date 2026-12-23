@@ -277,5 +277,58 @@ M.games = M.games || {};
       <span class="gm-d">${esc(g.blurb)}</span><span class="strands"><span>${esc(g.grades)}<b>${esc(g.best())}</b></span></span></a>`).join('')}</div>`;
   M.games.pageHtml = g => `<div class="gm-page"><a class="crumb" href="#games">← All games</a><div class="phead"><h1><span aria-hidden="true">${g.icon}</span> ${esc(g.name)}</h1><p>${esc(g.blurb)}</p></div>
     <div id="gamebox" class="gm-box"></div><p class="gm-how"><b>${g.kind === 'learn' ? 'How it helps.' : 'Why it is here.'}</b> ${esc(g.help)}</p></div>`;
+
+  /* ================= landing-page arcade ================= */
+  M.games.arcadeHtml = () => `<section class="arcade" aria-label="Play a game"><div class="arc-in">
+    <div class="arc-head"><h2>Play</h2><a class="arc-all" href="#games">All games</a></div>
+    <div class="arc-grid">
+      <div class="arc-live" id="arclive">
+        <div class="arc-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><span class="arc-moon">🌙</span><span class="arc-rk" id="arcrk">🚀</span></div>
+        <div class="arc-play">
+          <div class="arc-streak" id="arcdots" role="img" aria-label="Streak: 0 of 5"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="arc-eq" id="arceq" aria-live="polite"></div>
+          <div class="arc-opts" id="arcopts"></div>
+          <a class="arc-full" href="#game-rocket">Play the full rocket</a>
+        </div>
+      </div>
+      <a class="arc-tile arc-match" href="#game-match"><span class="arc-art" aria-hidden="true">
+        <span class="arc-c"><b class="f">¾</b></span><span class="arc-c"><b class="f">0.75</b></span>
+        <span class="arc-c flip"><b class="k">?</b><b class="f">½</b></span><span class="arc-c flip two"><b class="k">?</b><b class="f">0.5</b></span></span>
+        <span class="arc-name"><b>Match Pairs</b><em>Play</em></span></a>
+      <a class="arc-tile arc-catch" href="#game-catcher"><span class="arc-art" aria-hidden="true">
+        <span class="arc-n a">12</span><span class="arc-n b">7</span><span class="arc-n c">20</span><span class="arc-bk">🧺</span></span>
+        <span class="arc-name"><b>Number Catcher</b><em>Play</em></span></a>
+    </div></div></section>`;
+  M.games.arcadeInit = root => {
+    const live = root && root.querySelector('#arclive'); if (!live) return;
+    const q = live.querySelector('#arceq'), opts = live.querySelector('#arcopts'), rk = live.querySelector('#arcrk'), dots = [...live.querySelectorAll('#arcdots i')];
+    let streak = 0, t = 0, dead = false, cur = null, lock = false;
+    const later = (fn, ms) => { clearTimeout(t); t = setTimeout(() => { if (!dead && live.isConnected) fn(); }, ms); };
+    const paint = () => {
+      dots.forEach((d, i) => d.classList.toggle('on', i < streak));
+      live.querySelector('#arcdots').setAttribute('aria-label', `Streak: ${streak} of 5`);
+      rk.style.bottom = (4 + streak * 15) + '%';
+    };
+    const next = () => {
+      lock = false; const a = ri(2, 10), b = ri(2, 10); cur = { ans: a * b };
+      const o = new Set([a * b]); while (o.size < 4) { const d = pick([-b, b, -a, a, 2, -2, 10, -10]); const v = a * b + d; if (v > 0) o.add(v); }
+      q.textContent = `${a} × ${b}`;
+      opts.innerHTML = shuffle([...o]).map(v => `<button type="button" class="arc-o" data-v="${v}">${v}</button>`).join('');
+    };
+    const win = () => {
+      q.innerHTML = 'Moon! 🌙'; opts.innerHTML = '<button type="button" class="arc-o arc-again">Go again</button>';
+      opts.querySelector('button').addEventListener('click', () => { streak = 0; paint(); next(); });
+    };
+    opts.addEventListener('click', e => {
+      const bt = e.target.closest('.arc-o'); if (!bt || bt.classList.contains('arc-again') || lock || !cur) return;
+      lock = true; const ok = +bt.dataset.v === cur.ans;
+      bt.classList.add(ok ? 'ok' : 'no');
+      if (!ok) opts.querySelector(`[data-v="${cur.ans}"]`).classList.add('ok');
+      streak = ok ? streak + 1 : 0; paint();
+      later(() => streak >= 5 ? win() : next(), ok ? 450 : 1000);
+    });
+    paint(); next();
+    M.games.stop(); stopCurrent = () => { dead = true; clearTimeout(t); };
+  };
   M.games.open = (g, box) => { M.games.stop(); stopCurrent = g.mount(box); };
 })();
