@@ -1,0 +1,9 @@
+{
+  // Cloudflare static hosting for Mathf5. The site is plain files (no build step),
+  // so the whole repo folder is the site; .assetsignore keeps source and tooling files out.
+  "name": "mathf5",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./"
+  }
+}
