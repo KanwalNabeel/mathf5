@@ -1,0 +1,8 @@
+# Security headers for every page on mathf5.com (Cloudflare static hosting).
+# No Content-Security-Policy yet: it needs a careful test so the lessons,
+# videos and 3D landing keep working. Add it later on a preview link first.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
