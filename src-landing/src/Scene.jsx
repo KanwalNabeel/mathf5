@@ -30,7 +30,9 @@ export default function Scene({ api }) {
     if (!api.ready && ++api.fc >= 8 && dt < .05) { api.ready = true; api.go && api.go(); }      /* the opening starts only once the scene is drawing smoothly, so the first seconds are never lost to loading */
     const time = api.tick(dt), s = at(time); api.state = s;
     api.ui(s, words(s.gap));
-    const desk = size.width >= 600, mid = size.width < 900, vw = viewport.width, vh = viewport.height;
+    const desk = size.width >= 600, mid = size.width < 900, vh = viewport.height, vwFull = viewport.width;
+    /* on screens wider than 1800 px the cube is placed against a 1800 px wide area in the middle, not against the whole screen (laptop windows are unaffected) */
+    const vw = vwFull * Math.min(1, 1800 / size.width);
     /* wide screens: cube right of the words. Narrow panes and phones: cube big, on the right, below the words */
     /* phones, cube in the background: it fills the space between the caption that is showing and the buttons at the bottom */
     let bgP = Math.min(vw * .66, vh * .30), byP = -vh * .3;
@@ -56,7 +58,7 @@ export default function Scene({ api }) {
     const want = [-1, -1, 1, -1, -1][s.cap] * (desk ? vw * (mid ? .23 : .21) : vw * .06);
     api.bx = api.bx === undefined ? want : api.bx + (want - api.bx) * (1 - Math.exp(-Math.min(dt, .1) * 3.2));
     const drift = Math.sin(time * .55) * vh * .014 * back;
-    g.position.set(mix(fx, api.bx, back) + slide * vw * .75, mix(fy, by, back) - push + drift + s.hop * vh * (desk ? .12 : .05) + land * vh * .06, -back * 2.2);
+    g.position.set(mix(fx, api.bx, back) + slide * vwFull * .75, mix(fy, by, back) - push + drift + s.hop * vh * (desk ? .12 : .05) + land * vh * .06, -back * 2.2);
     const squash = 1 + s.hop * .05 - 0;
     g.scale.setScalar(base * squash);
     g.rotation.set(.5, THREE.MathUtils.degToRad(s.spin + slide * 220), 0);

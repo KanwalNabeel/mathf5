@@ -35760,39 +35760,39 @@ function E2({ api: e }) {
 		!e.ready && ++e.fc >= 8 && c < .05 && (e.ready = !0, e.go && e.go());
 		let l = e.tick(c), u = v2(l);
 		e.state = u, e.ui(u, y2(u.gap));
-		let d = n.width >= 600, f = n.width < 900, p = t.width, m = t.height, h = Math.min(p * .66, m * .3), g = -m * .3;
+		let d = n.width >= 600, f = n.width < 900, p = t.height, m = t.width, h = m * Math.min(1, 1800 / n.width), g = Math.min(h * .66, p * .3), _ = -p * .3;
 		if (!d && e.caps && e.caps.length) {
 			let t = e.caps[Math.max(0, Math.min(3, u.cap - 1))];
 			e.cb = e.cb === void 0 ? t : e.cb + (t - e.cb) * (1 - Math.exp(-Math.min(c, .1) * 3));
-			let r = m / n.height, i = Math.max(120, n.height - e.cb - 14 - 86);
-			h = Math.min(p * .8, i * r * .95), g = m * .5 - (e.cb + 14 + i / 2) * r;
+			let r = p / n.height, i = Math.max(120, n.height - e.cb - 14 - 86);
+			g = Math.min(h * .8, i * r * .95), _ = p * .5 - (e.cb + 14 + i / 2) * r;
 		}
-		let _ = d ? Math.min(p * (f ? .5 : .47), m * .68) : Math.min(p * .8, m * .44), v = d ? Math.min(p * (f ? .46 : .56), m * .86) : h, y = d ? Math.min(p * (f ? .38 : .42), m * .6) : v, b = _, x = -m * .23;
+		let v = d ? Math.min(h * (f ? .5 : .47), p * .68) : Math.min(h * .8, p * .44), y = d ? Math.min(h * (f ? .46 : .56), p * .86) : g, b = d ? Math.min(h * (f ? .38 : .42), p * .6) : y, x = v, S = -p * .23;
 		if (!d && e.reserve > 0) {
-			let t = m / n.height, r = Math.max(110, n.height - e.reserve - 76);
-			b = Math.min(p * .78, r * t * .86), x = m * .5 - (e.reserve + 54 + r / 2) * t;
+			let t = p / n.height, r = Math.max(110, n.height - e.reserve - 76);
+			x = Math.min(h * .78, r * t * .86), S = p * .5 - (e.reserve + 54 + r / 2) * t;
 		}
-		let S = u.back, [C, w] = u.gap, T = Math.max(+!d, 1 + ((C + w) / 2 - 1) * .8), E = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? p * (f ? .23 : .21) : p * .06))), D = a2(v, y, E), O = a2(b, D, S) / 4.6 / T, k = d ? p * (f ? .245 : .225) : p * (f ? .15 : .03), A = d ? f ? m * .1 : -m * .02 : x, j = d ? a2(0, -m * .24, E) : g, ee = d ? 76 * (m / n.height) * (1 - S) : 0, te = u.name === "land" ? 1 - T2(u.drop) : 0, M = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, N = r.current;
-		if (!N) return;
-		let ne = [
+		let C = u.back, [w, T] = u.gap, E = Math.max(+!d, 1 + ((w + T) / 2 - 1) * .8), D = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? h * (f ? .23 : .21) : h * .06))), O = a2(y, b, D), k = a2(x, O, C) / 4.6 / E, A = d ? h * (f ? .245 : .225) : h * (f ? .15 : .03), j = d ? f ? p * .1 : -p * .02 : S, ee = d ? a2(0, -p * .24, D) : _, te = d ? 76 * (p / n.height) * (1 - C) : 0, M = u.name === "land" ? 1 - T2(u.drop) : 0, N = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, ne = r.current;
+		if (!ne) return;
+		let re = [
 			-1,
 			-1,
 			1,
 			-1,
 			-1
-		][u.cap] * (d ? p * (f ? .23 : .21) : p * .06);
-		e.bx = e.bx === void 0 ? ne : e.bx + (ne - e.bx) * (1 - Math.exp(-Math.min(c, .1) * 3.2));
-		let re = Math.sin(l * .55) * m * .014 * S;
-		N.position.set(a2(k, e.bx, S) + M * p * .75, a2(A, j, S) - ee + re + u.hop * m * (d ? .12 : .05) + te * m * .06, -S * 2.2);
-		let ie = 1 + u.hop * .05;
-		N.scale.setScalar(O * ie), N.rotation.set(.5, vn.degToRad(u.spin + M * 220), 0);
+		][u.cap] * (d ? h * (f ? .23 : .21) : h * .06);
+		e.bx = e.bx === void 0 ? re : e.bx + (re - e.bx) * (1 - Math.exp(-Math.min(c, .1) * 3.2));
+		let ie = Math.sin(l * .55) * p * .014 * C;
+		ne.position.set(a2(A, e.bx, C) + N * m * .75, a2(j, ee, C) - te + ie + u.hop * p * (d ? .12 : .05) + M * p * .06, -C * 2.2);
+		let ae = 1 + u.hop * .05;
+		ne.scale.setScalar(k * ae), ne.rotation.set(.5, vn.degToRad(u.spin + N * 220), 0);
 		for (let e = 0; e < 27; e++) {
 			let [t, n, r] = o[e], a = i.current[e];
-			a && a.position.set(t * C * C2, n * w * C2, r * C * C2);
+			a && a.position.set(t * w * C2, n * T * C2, r * w * C2);
 		}
-		let ae = a2(1, .62, S) * (u.name === "land" ? Math.min(1, u.drop * 3) : 1);
+		let oe = a2(1, .62, C) * (u.name === "land" ? Math.min(1, u.drop * 3) : 1);
 		a.forEach((e) => e.forEach((e) => {
-			e.opacity = ae;
+			e.opacity = oe;
 		}));
 	}), /* @__PURE__ */ (0, Z.jsx)("group", {
 		ref: r,
@@ -39496,8 +39496,21 @@ var W9 = [
 	children: e
 }, t));
 function q9({ opts: e, api: t }) {
-	let n = (0, v.useRef)(), [r, i] = (0, v.useState)(document.documentElement.dataset.theme === "dark" ? "dark" : "light"), [a, o] = (0, v.useState)(!0), [s, c] = (0, v.useState)(1.6);
+	let n = (0, v.useRef)(), [r, i] = (0, v.useState)(document.documentElement.dataset.theme === "dark" ? "dark" : "light"), [a, o] = (0, v.useState)(!0), s = () => {
+		let e = Math.max(1, innerWidth * innerHeight);
+		return {
+			cube: Math.min(1.6, Math.max(.5, Math.sqrt(38e5 / e))),
+			grad: Math.min(1, Math.max(.4, Math.sqrt(22e5 / e)))
+		};
+	}, [c, l] = (0, v.useState)(s), [u, d] = (0, v.useState)(1), [f, p] = (0, v.useState)(!1);
 	(0, v.useEffect)(() => {
+		let e = 0, t = () => {
+			clearTimeout(e), e = setTimeout(() => l(s()), 200);
+		};
+		return addEventListener("resize", t), () => {
+			removeEventListener("resize", t), clearTimeout(e);
+		};
+	}, []), (0, v.useEffect)(() => {
 		let e = n.current, r = "", a = () => {
 			let n = e.querySelector(".lpanel.acts"), r = e.querySelector(".ltext");
 			if (n && r) {
@@ -39542,7 +39555,7 @@ function q9({ opts: e, api: t }) {
 			s.disconnect(), c(), u.disconnect(), d.disconnect(), clearTimeout(l);
 		};
 	}, [t]);
-	let l = G9[r];
+	let m = G9[r];
 	return /* @__PURE__ */ (0, Z.jsxs)("div", {
 		className: "land",
 		ref: n,
@@ -39559,7 +39572,7 @@ function q9({ opts: e, api: t }) {
 						position: "absolute",
 						inset: 0
 					},
-					pixelDensity: 1,
+					pixelDensity: Math.max(.35, c.grad * u),
 					fov: 45,
 					lazyLoad: !1,
 					powerPreference: "low-power",
@@ -39567,17 +39580,17 @@ function q9({ opts: e, api: t }) {
 					children: /* @__PURE__ */ (0, Z.jsx)(e2, {
 						control: "props",
 						type: "waterPlane",
-						animate: "on",
+						animate: f ? "off" : "on",
 						uSpeed: .14,
 						uStrength: 1.7,
 						uDensity: 1.2,
 						uFrequency: 5.5,
-						color1: l.c1,
-						color2: l.c2,
-						color3: l.c3,
+						color1: m.c1,
+						color2: m.c2,
+						color3: m.c3,
 						grain: "off",
 						lightType: "3d",
-						brightness: l.b,
+						brightness: m.b,
 						reflection: .1,
 						cAzimuthAngle: 180,
 						cPolarAngle: 90,
@@ -39597,7 +39610,7 @@ function q9({ opts: e, api: t }) {
 				className: "land-cubes",
 				"aria-hidden": "true",
 				children: /* @__PURE__ */ (0, Z.jsxs)(A1, {
-					dpr: [1, s],
+					dpr: [.35, Math.max(.4, c.cube * u)],
 					camera: {
 						fov: 32,
 						position: [
@@ -39614,9 +39627,10 @@ function q9({ opts: e, api: t }) {
 					frameloop: "always",
 					style: { background: "transparent" },
 					children: [/* @__PURE__ */ (0, Z.jsx)(n2, {
-						onDecline: () => c(1),
-						onIncline: () => c(1.6),
-						flipflops: 2
+						onDecline: () => d((e) => Math.max(.45, +(e - .2).toFixed(2))),
+						onIncline: () => d((e) => Math.min(1, +(e + .1).toFixed(2))),
+						onFallback: () => p(!0),
+						flipflops: 8
 					}), /* @__PURE__ */ (0, Z.jsx)(E2, { api: t })]
 				})
 			}),
@@ -39681,7 +39695,7 @@ function J9(e, t) {
 		ui() {},
 		sync() {},
 		tick(e) {
-			return this.frozen == null ? (this.ready && this.playing && this.visible && !document.hidden && (this.t += Math.min(e, .1)), this.t) : this.frozen;
+			return this.frozen == null ? (this.ready && this.playing && this.visible && !document.hidden && (this.t += Math.min(e, .5)), this.t) : this.frozen;
 		}
 	}, i = (0, b.createRoot)(e);
 	i.render(/* @__PURE__ */ (0, Z.jsx)(q9, {

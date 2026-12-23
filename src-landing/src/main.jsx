@@ -8,7 +8,7 @@ export function mountLanding(el, opts) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const api = {
     t: reduced ? INTRO : 0, playing: !reduced, ready: reduced, fc: 0, visible: true, frozen: null, state: null, ui() { }, sync() { },
-    tick(dt) { if (this.frozen != null) return this.frozen; if (this.ready && this.playing && this.visible && !document.hidden) this.t += Math.min(dt, .1); return this.t; },
+    tick(dt) { if (this.frozen != null) return this.frozen; if (this.ready && this.playing && this.visible && !document.hidden) this.t += Math.min(dt, .5); return this.t; },
   };
   const root = createRoot(el);
   root.render(<Landing opts={opts} api={api} />);

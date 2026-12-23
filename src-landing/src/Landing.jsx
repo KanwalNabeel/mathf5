@@ -19,7 +19,12 @@ const letters = t => [...t].map((c, i) => <span className="lt" key={i} style={{ 
 
 export default function Landing({ opts, api }) {
   const root = useRef(), [mode, setMode] = useState(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  const [gl, setGl] = useState(true), [dpr, setDpr] = useState(1.6);
+  const [gl, setGl] = useState(true);
+  /* Big screens have many more pixels to draw. Each 3D layer gets a pixel budget (a laptop window stays at full sharpness),
+     and if the screen is still slow the quality steps down by itself, then the moving background is switched to a still one. */
+  const budget = () => { const a = Math.max(1, innerWidth * innerHeight); return { cube: Math.min(1.6, Math.max(.5, Math.sqrt(3.8e6 / a))), grad: Math.min(1, Math.max(.4, Math.sqrt(2.2e6 / a))) }; };
+  const [cap, setCap] = useState(budget), [q, setQ] = useState(1), [lite, setLite] = useState(false);
+  useEffect(() => { let t = 0; const on = () => { clearTimeout(t); t = setTimeout(() => setCap(budget()), 200); }; addEventListener('resize', on); return () => { removeEventListener('resize', on); clearTimeout(t); }; }, []);
 
   useEffect(() => {
     const el = root.current; let last = '';
@@ -54,16 +59,16 @@ export default function Landing({ opts, api }) {
   return (
     <div className="land" ref={root} data-cap="0" data-bg="0" data-go="0" data-mode={mode}>
       {gl && <div className="land-bg" aria-hidden="true">
-        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={1} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
-          <ShaderGradient control="props" type="waterPlane" animate="on" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
+        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={Math.max(.35, cap.grad * q)} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
+          <ShaderGradient control="props" type="waterPlane" animate={lite ? "off" : "on"} uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
             color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
             cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
             rotationX={50} rotationY={0} rotationZ={-60} enableTransition={false} />
         </ShaderGradientCanvas>
       </div>}
       {gl && <div className="land-cubes" aria-hidden="true">
-        <Canvas dpr={[1, dpr]} camera={{ fov: 32, position: [0, 0, 12] }} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} frameloop="always" style={{ background: 'transparent' }}>
-          <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.6)} flipflops={2} />
+        <Canvas dpr={[.35, Math.max(.4, cap.cube * q)]} camera={{ fov: 32, position: [0, 0, 12] }} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} frameloop="always" style={{ background: 'transparent' }}>
+          <PerformanceMonitor onDecline={() => setQ(v => Math.max(.45, +(v - .2).toFixed(2)))} onIncline={() => setQ(v => Math.min(1, +(v + .1).toFixed(2)))} onFallback={() => setLite(true)} flipflops={8} />
           <Scene api={api} />
         </Canvas>
       </div>}

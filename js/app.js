@@ -80,7 +80,7 @@
     if (liteDevice()) { host.innerHTML = landFallback(o); return; }
     let ready = false;
     const wait = setTimeout(() => { if (!ready && host.isConnected) host.innerHTML = landFallback(o); }, 6000);
-    import('../landing/landing.js?v=20261222a').then(() => {
+    import('../landing/landing.js?v=20261223d').then(() => {
       ready = true; clearTimeout(wait);
       if (!host.isConnected) return;
       M.land = window.MathfLanding.mount(host, o);
@@ -265,7 +265,9 @@
         chk.focus();
       };
       chk.onclick = submit;
-      if (!choice) $('#inp').onkeydown = e => { if (e.key === 'Enter') submit(); };
+      /* Enter checks the answer. preventDefault stops the same keypress from also clicking the button that
+         submit() has just moved focus to (which skipped the explanation), and a held key must not repeat. */
+      if (!choice) $('#inp').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) submit(); } };
     };
     const done = () => {
       const m = status(t.id) === 'mastered', g = M.grades[t.grade - 1], idx = g.topics.indexOf(t), nt = g.topics[idx + 1];

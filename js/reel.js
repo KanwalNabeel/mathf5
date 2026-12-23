@@ -26,7 +26,7 @@
 
     const frame = (t) => {
       if (!root.isConnected) return;             /* the page changed: stop */
-      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      const dt = Math.min(1, (t - (last || t)) / 1000); last = t;
       if (glide) {
         const k = Math.min(1, (t - glide.t0) / 420), e = 1 - Math.pow(1 - k, 3);
         pos = glide.from + (glide.to - glide.from) * e; if (k >= 1) glide = null;
