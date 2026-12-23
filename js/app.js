@@ -68,6 +68,9 @@
       <div class="pgrades">${M.grades.map(g => { const s = gradeStats(g.g), [a, b] = gcol(g.g); return `<a href="#grade-${g.g}" class="pg" style="--c1:${a};--c2:${b}"><span>Grade ${g.g}</span><div class="bar" role="img" aria-label="Grade ${g.g}: ${s.p}% mastered"><i style="width:${s.p}%"></i></div><span>${s.p}%</span></a>`; }).join('')}</div></div></section>`;
   };
 
+  const gamesBand = () => `<section class="band gband" aria-labelledby="gm-h"><div class="phd"><h2 id="gm-h">Play a game</h2><a class="more" href="#games">All games</a></div>
+    <div class="cards gm-cards">${M.games.list.map(g => `<a class="gcard gm-card-l" href="#game-${g.id}"><span class="gtop"><b><span aria-hidden="true">${g.icon}</span> ${esc(g.name)}</b><em>${g.kind === 'learn' ? 'Learning' : 'Just for fun'}</em></span><span class="gm-d">${esc(g.blurb)}</span></a>`).join('')}</div></section>`;
+
   const aboutBand = () => `<section class="band abband" aria-labelledby="ab-h"><div><h2 id="ab-h">About Mathf5</h2><p class="purpose">Our purpose is to help every student from Grade 1 to Grade 10 understand maths, not just memorise it.</p>
     <div class="row"><a class="btn ghost" href="#about">Read more</a><a class="btn ghost" href="#contact-us">Contact us</a></div></div>
     <ul class="vals">${VALUES.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul></section>`;
@@ -91,7 +94,7 @@
     const last = store.last && M.topics[store.last];
     const opts = { title: 'Mathf5', slogan: SLOGAN, lead: 'Visual lessons and unlimited practice for Grades 1 to 10. Free, with no sign-up.', buttons: `<a class="btn" href="#content">Start learning</a>${last ? `<a class="btn ghost" href="#topic-${last.id}">Continue: ${esc(last.title)}</a>` : ''}`, cta: '<a class="btn" href="#content">Start learning</a>' };
     show(`<div class="land-host" id="land-host"></div>
-    ${reel()}${progressBand()}
+    ${reel()}${gamesBand()}${progressBand()}
     <section class="how"><h2>How a topic works</h2><ol>${[['Watch', 'A lesson plays the idea, one step at a time.'], ['Explore', 'Try it yourself with sliders, shapes or a worked example.'], ['Practise', 'Answer as many questions as you like, with hints and instant marking.']].map(([t, d], i) => `<li><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     ${aboutBand()}`, 'home');
     firstLanding = false; mountLanding($('#land-host'), opts);
@@ -302,11 +305,16 @@
 
   if ($('.top .start')) M.fx.venom($('.top .start'));
 
+  /* ---------- games ---------- */
+  const gamesPage = () => show(M.games.listHtml(), 'games');
+  const gamePage = id => { const g = M.games.byId[id]; if (!g) return gamesPage(); show(M.games.pageHtml(g), 'games'); M.games.open(g, $('#gamebox')); };
+
   /* ---------- router ---------- */
   const route = () => {
     const h = location.hash.replace(/^#/, ''); let m;
+    if (M.games && M.games.stop) M.games.stop();
     if (!/^topic-/.test(h)) M.tutor.unmount();
-    if ((m = h.match(/^grade-(\d+)$/))) gradePage(+m[1]); else if ((m = h.match(/^topic-(.+?)(-practice|-exam)?$/))) topicPage(m[1], m[2] === '-practice' ? 'practice' : m[2] === '-exam' ? 'exam' : 'learn'); else if (h === 'progress') progress(); else if (h === 'content') content();
+    if ((m = h.match(/^grade-(\d+)$/))) gradePage(+m[1]); else if ((m = h.match(/^topic-(.+?)(-practice|-exam)?$/))) topicPage(m[1], m[2] === '-practice' ? 'practice' : m[2] === '-exam' ? 'exam' : 'learn'); else if (h === 'progress') progress(); else if (h === 'content') content(); else if (h === 'games') gamesPage(); else if ((m = h.match(/^game-([a-z]+)$/))) gamePage(m[1]);
     else if (/^search(\?|$)/.test(h)) search(decodeURIComponent((h.split('?q=')[1] || '').replace(/\+/g, ' ')));
     else if (h === 'about') about();
     else if ((m = h.match(/^contact-us(?:-(mistake)-(.+))?$/))) { const t = m && M.topics[m[2]]; about(t ? { kind: 'mistake', topic: `${t.title} (Grade ${t.grade})` } : undefined); if (innerWidth <= 760) $('#contact-us').scrollIntoView(); if (t) $('#c-msg').focus({ preventScroll: true }); }
