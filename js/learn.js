@@ -88,11 +88,11 @@ M.rich = M.rich || {};
         if (choice) box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (fin) return; sel = b.dataset.v; box.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); }); else box.querySelector('#cin').focus();
         const submit = () => {
           if (fin) { n++; return nextQ(); }
-          const r = M.mark(q, choice ? sel : box.querySelector('#cin').value); if (r.empty) { fb.innerHTML = '<div class="feedback no">Pick or type an answer first.</div>'; return; }
+          const raw = choice ? sel : box.querySelector('#cin').value, r = M.mark(q, raw); if (r.empty) { fb.innerHTML = '<div class="feedback no">Pick or type an answer first.</div>'; return; }
           tries++;
           if (r.ok) { fin = true; if (tries === 1) right++; fb.innerHTML = `<div class="feedback ok">✅ ${tries === 1 ? 'Yes!' : 'You got it.'} ${r.msg || ''}</div>`; go.textContent = n === N - 1 ? 'Finish' : 'Next →'; }
           else if (tries === 1) fb.innerHTML = `<div class="feedback no">🤔 ${r.msg || 'Not quite.'}<div class="hintbox">💡 ${q.hint}</div></div>`;
-          else { fin = true; const ans = q.show || (typeof q.answer === 'number' ? M.num(q.answer) : q.answer); fb.innerHTML = `<div class="feedback no">Here’s how it goes. <b>Answer: ${ans}</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`; go.textContent = n === N - 1 ? 'Finish' : 'Next →'; }
+          else { fin = true; fb.innerHTML = `<div class="feedback no">Not quite. Here’s what happened.${M.wrongBox(q, raw, r)}</div>`; go.textContent = n === N - 1 ? 'Finish' : 'Next →'; }
         };
         go.onclick = submit; if (!choice) box.querySelector('#cin').onkeydown = e => { if (e.key === 'Enter') submit(); };
       };

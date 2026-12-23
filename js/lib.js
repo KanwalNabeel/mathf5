@@ -122,3 +122,35 @@ M.mark = (q, raw) => {
   }
   return { ok: false };
 };
+
+/* ---------- after a wrong answer: show their answer, the right answer and why ---------- */
+M.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* the correct answer, ready to show */
+M.ansText = q => {
+  if (q.show) return q.show;
+  const a = q.answer, f = v => typeof v === 'number' ? M.num(v) : M.esc(v);
+  if (typeof a === 'number') return M.num(a);
+  if (Array.isArray(a)) return a.map(f).join(q.kind === 'ratio' ? ' : ' : ', ');
+  if (a && typeof a === 'object') return `x = ${M.num(a.x)}, y = ${M.num(a.y)}`;
+  return q.kind === 'choice' ? String(a) : M.esc(a);
+};
+
+/* a plain-words reason for a number that is wrong in a common way (only said when it is true) */
+M.slip = (q, raw) => {
+  if (!['num', 'frac', 'mixed'].includes(q.kind) || typeof q.answer !== 'number') return '';
+  const v = M.parseNum(raw), a = q.answer;
+  if (isNaN(v) || !isFinite(a) || a === 0 || M.eq(v, a)) return '';
+  if (M.eq(v, -a)) return 'The size is right, but the sign is wrong.';
+  if (M.eq(v, a * 10)) return 'Your answer is 10 times too big. Check the place value or the decimal point.';
+  if (M.eq(v, a / 10)) return 'Your answer is 10 times too small. Check the place value or the decimal point.';
+  if (M.eq(v, a * 100)) return 'Your answer is 100 times too big. Check the place value or the decimal point.';
+  if (M.eq(v, a / 100)) return 'Your answer is 100 times too small. Check the place value or the decimal point.';
+  if (Math.abs(Math.abs(v - a) - 1) < 1e-9) return 'You were out by exactly 1, so check your last step.';
+  return '';
+};
+
+M.wrongBox = (q, raw, r) => {
+  const mine = q.kind === 'choice' ? String(raw) : M.esc(String(raw).trim().slice(0, 80)), why = (r && r.msg) || M.slip(q, raw);
+  return `<div class="wrongbox"><div class="wr"><span>Your answer</span><b class="bad">${mine}</b></div><div class="wr"><span>Correct answer</span><b class="good">${M.ansText(q)}</b></div>${why ? `<p class="wr-note"><b>What went wrong.</b> ${why}</p>` : ''}<div class="wr-why"><b>Why.</b> ${q.hint}<br><b>Working.</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol></div></div>`;
+};

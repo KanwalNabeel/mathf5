@@ -257,8 +257,7 @@
         answered = true; M.tutor.set({ answered: true }); const r0 = rec(t.id); r0.n++; r0.h.push(r.ok ? 1 : 0); if (r0.h.length > 20) r0.h.shift();
         if (r.ok) { right++; streak++; store.xp += 10 + Math.min(streak, 5); } else streak = 0;
         save();
-        const ansTxt = q.show || (typeof q.answer === 'number' ? M.num(q.answer) : esc(q.answer));
-        fb.innerHTML = r.ok ? `<div class="feedback ok">✅ Correct! ${r.msg || ''}</div>` : `<div class="feedback no">❌ ${r.msg || 'Not quite.'}<br><b>Answer:</b> ${ansTxt}<ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>${M.tutor.on() ? '<button type="button" class="btn sm ghost" id="askwhy">Ask the helper why</button>' : ''}</div>`;
+        fb.innerHTML = r.ok ? `<div class="feedback ok">✅ Correct! ${r.msg || ''}</div>` : `<div class="feedback no">❌ Not quite.${M.wrongBox(q, raw, r)}${M.tutor.on() ? '<button type="button" class="btn sm ghost" id="askwhy">Ask the helper why</button>' : ''}</div>`;
         const aw = $('#askwhy'); if (aw) aw.onclick = () => M.tutor.open(`I answered "${String(raw).trim().slice(0, 80)}" but it was not right. Can you help me see why?`, true);
         if (!r.ok) $('.session').classList.add('shake');
         chk.textContent = i === SESSION_LEN - 1 ? 'Finish' : 'Next →'; $('#hint').style.display = 'none';
