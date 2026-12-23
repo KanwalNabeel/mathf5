@@ -776,17 +776,20 @@ main:has(.thead) .ld.on i,main:has(.thead) .track i,main:has(.thead) .prog i,mai
 [data-theme=dark] main:has(.thead) .vchapters button.on{background:#9ED3F2;color:#072D59;border-color:#9ED3F2}
 main:has(.thead) .lw-sl input{accent-color:#3B82C4}
 
-/* ===== glass buttons: Back, Next, Skip and Ask for help ===== */
-.lnav .btn{position:relative}
-.lnav .btn,.tutor-btn{overflow:hidden;isolation:isolate;border:1px solid rgba(7,45,89,.28)!important;background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(219,242,252,.5))!important;color:#072D59!important;font-weight:800;
+/* ===== glass buttons: Back, Next, Skip, Ask for help and Send message ===== */
+.lnav .btn,#c-send{position:relative}
+.lnav .btn,.tutor-btn,#c-send{overflow:hidden;isolation:isolate;border:1px solid rgba(7,45,89,.28)!important;background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(219,242,252,.5))!important;color:#072D59!important;font-weight:800;
   -webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -10px rgba(7,45,89,.5),0 0 0 1px rgba(255,255,255,.35) inset;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
-.lnav .btn::before,.tutor-btn::before{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:2px;height:46%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
-.lnav .btn:hover,.tutor-btn:hover{transform:translateY(-2px);filter:none;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 28px -10px rgba(7,45,89,.55),0 0 0 1px rgba(255,255,255,.5) inset}
-.lnav .btn:active,.tutor-btn:active{transform:scale(.96)}
+.lnav .btn::before,.tutor-btn::before,#c-send::before{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:2px;height:46%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+.lnav .btn:hover,.tutor-btn:hover,#c-send:hover{transform:translateY(-2px);filter:none;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 28px -10px rgba(7,45,89,.55),0 0 0 1px rgba(255,255,255,.5) inset}
+.lnav .btn:active,.tutor-btn:active,#c-send:active{transform:scale(.96)}
 .lnav .btn{padding:10px 22px;font-size:15px}
-[data-theme=dark] .lnav .btn,[data-theme=dark] .tutor-btn{border-color:rgba(219,242,252,.55)!important;background:linear-gradient(160deg,rgba(158,211,242,.3),rgba(59,130,196,.16))!important;color:#E4F3FC!important;
+[data-theme=dark] .lnav .btn,[data-theme=dark] .tutor-btn,[data-theme=dark] #c-send{border-color:rgba(219,242,252,.55)!important;background:linear-gradient(160deg,rgba(158,211,242,.3),rgba(59,130,196,.16))!important;color:#E4F3FC!important;
   box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 12px 26px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08) inset}
-[data-theme=dark] .lnav .btn::before,[data-theme=dark] .tutor-btn::before{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0))}
+[data-theme=dark] .lnav .btn::before,[data-theme=dark] .tutor-btn::before,[data-theme=dark] #c-send::before{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0))}
 .tutor-btn{padding:13px 20px;font-size:15px}
-@media(prefers-reduced-motion:reduce){.lnav .btn,.tutor-btn{transition:none}.lnav .btn:hover,.tutor-btn:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.lnav .btn,.tutor-btn{transition:none}.lnav .btn:hover,.tutor-btn:hover,#c-send:hover{transform:none}}
+
+/* headings that only receive focus from code (after sending the contact form, on route changes) do not need a ring */
+h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"]:focus-visible{outline:none}
