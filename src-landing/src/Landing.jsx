@@ -15,18 +15,32 @@ const PALETTE = {
   dark: { c1: '#06152B', c2: '#0B3F7C', c3: '#2F6FC4', b: 1.0 },
   light: { c1: '#F2FAFE', c2: '#BFE0F4', c3: '#9CCBF0', b: 1.2 },
 };
-/* The gradient library moves its waves by the wall clock, so when the page freezes for half a second while the cube is being
-   prepared, the waves jump ahead and it looks like a flash. This clock adds a small, capped step per frame instead, so a freeze
-   costs one frame of movement and the flow stays smooth. */
-function SteadyClock({ on }) {
-  const scene = useThree(s => s.scene), mat = useRef(null);
+/* Why the background used to flash: every time the page re-rendered (the quality monitor, a resize), the gradient library built a
+   new material and its waves started again from time zero, so the picture jumped back. Two fixes: the gradient lives in a memo,
+   so it is not rebuilt by unrelated re-renders, and this clock keeps its own time and writes it to whichever material is current,
+   so even a rebuild would carry on from the same moment. It also keeps real-time speed on a slow screen (it follows the recent
+   average frame time), while a single long freeze only counts as a short step. */
+function SteadyClock() {
+  const scene = useThree(s => s.scene), mesh = useRef(null), avg = useRef(1 / 60), time = useRef(0);
   useFrame((_, dt) => {
-    if (!on) return;
-    if (!mat.current) scene.traverse(o => { if (!mat.current && o.material && o.material.userData && o.material.userData.uTime) mat.current = o.material; });
-    const u = mat.current && mat.current.userData.uTime; if (u) u.value += Math.min(dt, 1 / 30);
+    const d = Math.min(dt, .25); avg.current += (Math.min(d, .12) - avg.current) * .08;
+    time.current += Math.min(d, Math.max(avg.current * 1.6, 1 / 45));
+    if (!mesh.current || !mesh.current.parent) { mesh.current = null; scene.traverse(o => { if (!mesh.current && o.isMesh && o.material && o.material.userData && o.material.userData.uTime) mesh.current = o; }); }
+    const u = mesh.current && mesh.current.material.userData.uTime; if (u) u.value = time.current;
   });
   return null;
 }
+const Gradient = React.memo(function Gradient({ pal, density }) {
+  return (
+    <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={density} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
+      <ShaderGradient control="props" type="waterPlane" animate="off" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
+        color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
+        cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
+        rotationX={50} rotationY={0} rotationZ={-60} enableTransition={false} />
+      <SteadyClock />
+    </ShaderGradientCanvas>
+  );
+});
 const letters = t => [...t].map((c, i) => <span className="lt" key={i} style={{ '--i': i }} aria-hidden="true">{c}</span>);
 
 export default function Landing({ opts, api }) {
@@ -71,13 +85,7 @@ export default function Landing({ opts, api }) {
   return (
     <div className="land" ref={root} data-cap="0" data-bg="0" data-go="0" data-mode={mode}>
       {gl && <div className="land-bg" aria-hidden="true">
-        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={cap.grad} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
-          <ShaderGradient control="props" type="waterPlane" animate="off" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
-            color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
-            cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
-            rotationX={50} rotationY={0} rotationZ={-60} enableTransition={false} />
-          <SteadyClock on={!lite} />
-        </ShaderGradientCanvas>
+        <Gradient pal={pal} density={cap.grad} />
       </div>}
       {gl && <div className="land-cubes" aria-hidden="true">
         <Canvas dpr={[.35, Math.max(.4, cap.cube * q)]} camera={{ fov: 32, position: [0, 0, 12] }} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} frameloop="always" style={{ background: 'transparent' }}>

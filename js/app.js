@@ -80,7 +80,7 @@
     if (liteDevice()) { host.innerHTML = landFallback(o); return; }
     let ready = false;
     const wait = setTimeout(() => { if (!ready && host.isConnected) host.innerHTML = landFallback(o); }, 6000);
-    import('../landing/landing.js?v=20261225c').then(() => {
+    import('../landing/landing.js?v=20261225d').then(() => {
       ready = true; clearTimeout(wait);
       if (!host.isConnected) return;
       M.land = window.MathfLanding.mount(host, o);

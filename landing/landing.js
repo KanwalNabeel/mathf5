@@ -39494,24 +39494,63 @@ var W9 = [
 		b: 1.2
 	}
 };
-function K9({ on: e }) {
-	let t = Xg((e) => e.scene), n = (0, v.useRef)(null);
-	return Zg((r, i) => {
-		if (!e) return;
-		n.current || t.traverse((e) => {
-			!n.current && e.material && e.material.userData && e.material.userData.uTime && (n.current = e.material);
-		});
-		let a = n.current && n.current.userData.uTime;
-		a && (a.value += Math.min(i, 1 / 30));
+function K9() {
+	let e = Xg((e) => e.scene), t = (0, v.useRef)(null), n = (0, v.useRef)(1 / 60), r = (0, v.useRef)(0);
+	return Zg((i, a) => {
+		let o = Math.min(a, .25);
+		n.current += (Math.min(o, .12) - n.current) * .08, r.current += Math.min(o, Math.max(n.current * 1.6, 1 / 45)), t.current && t.current.parent || (t.current = null, e.traverse((e) => {
+			!t.current && e.isMesh && e.material && e.material.userData && e.material.userData.uTime && (t.current = e);
+		}));
+		let s = t.current && t.current.material.userData.uTime;
+		s && (s.value = r.current);
 	}), null;
 }
-var q9 = (e) => [...e].map((e, t) => /* @__PURE__ */ (0, Z.jsx)("span", {
+var q9 = v.memo(function({ pal: e, density: t }) {
+	return /* @__PURE__ */ (0, Z.jsxs)(by, {
+		style: {
+			position: "absolute",
+			inset: 0
+		},
+		pixelDensity: t,
+		fov: 45,
+		lazyLoad: !1,
+		powerPreference: "low-power",
+		pointerEvents: "none",
+		children: [/* @__PURE__ */ (0, Z.jsx)(e2, {
+			control: "props",
+			type: "waterPlane",
+			animate: "off",
+			uSpeed: .14,
+			uStrength: 1.7,
+			uDensity: 1.2,
+			uFrequency: 5.5,
+			color1: e.c1,
+			color2: e.c2,
+			color3: e.c3,
+			grain: "off",
+			lightType: "3d",
+			brightness: e.b,
+			reflection: .1,
+			cAzimuthAngle: 180,
+			cPolarAngle: 90,
+			cDistance: 2.8,
+			cameraZoom: 9.1,
+			positionX: 0,
+			positionY: 0,
+			positionZ: 0,
+			rotationX: 50,
+			rotationY: 0,
+			rotationZ: -60,
+			enableTransition: !1
+		}), /* @__PURE__ */ (0, Z.jsx)(K9, {})]
+	});
+}), J9 = (e) => [...e].map((e, t) => /* @__PURE__ */ (0, Z.jsx)("span", {
 	className: "lt",
 	style: { "--i": t },
 	"aria-hidden": "true",
 	children: e
 }, t));
-function J9({ opts: e, api: t }) {
+function Y9({ opts: e, api: t }) {
 	let n = (0, v.useRef)(), [r, i] = (0, v.useState)(document.documentElement.dataset.theme === "dark" ? "dark" : "light"), [a, o] = (0, v.useState)(!0), s = () => {
 		let e = Math.max(1, innerWidth * innerHeight);
 		return {
@@ -39583,43 +39622,9 @@ function J9({ opts: e, api: t }) {
 			a && /* @__PURE__ */ (0, Z.jsx)("div", {
 				className: "land-bg",
 				"aria-hidden": "true",
-				children: /* @__PURE__ */ (0, Z.jsxs)(by, {
-					style: {
-						position: "absolute",
-						inset: 0
-					},
-					pixelDensity: c.grad,
-					fov: 45,
-					lazyLoad: !1,
-					powerPreference: "low-power",
-					pointerEvents: "none",
-					children: [/* @__PURE__ */ (0, Z.jsx)(e2, {
-						control: "props",
-						type: "waterPlane",
-						animate: "off",
-						uSpeed: .14,
-						uStrength: 1.7,
-						uDensity: 1.2,
-						uFrequency: 5.5,
-						color1: m.c1,
-						color2: m.c2,
-						color3: m.c3,
-						grain: "off",
-						lightType: "3d",
-						brightness: m.b,
-						reflection: .1,
-						cAzimuthAngle: 180,
-						cPolarAngle: 90,
-						cDistance: 2.8,
-						cameraZoom: 9.1,
-						positionX: 0,
-						positionY: 0,
-						positionZ: 0,
-						rotationX: 50,
-						rotationY: 0,
-						rotationZ: -60,
-						enableTransition: !1
-					}), /* @__PURE__ */ (0, Z.jsx)(K9, { on: !f })]
+				children: /* @__PURE__ */ (0, Z.jsx)(q9, {
+					pal: m,
+					density: c.grad
 				})
 			}),
 			a && /* @__PURE__ */ (0, Z.jsx)("div", {
@@ -39657,7 +39662,7 @@ function J9({ opts: e, api: t }) {
 					children: [/* @__PURE__ */ (0, Z.jsxs)("h1", { children: [/* @__PURE__ */ (0, Z.jsx)("span", {
 						className: "sr",
 						children: e.title
-					}), q9(e.title)] }), /* @__PURE__ */ (0, Z.jsx)("p", {
+					}), J9(e.title)] }), /* @__PURE__ */ (0, Z.jsx)("p", {
 						className: "slogan",
 						children: e.slogan
 					})]
@@ -39699,7 +39704,7 @@ function J9({ opts: e, api: t }) {
 	});
 }
 // src/main.jsx
-function Y9(e, t) {
+function X9(e, t) {
 	let n = matchMedia("(prefers-reduced-motion:reduce)").matches, r = {
 		t: n ? o2 : 0,
 		playing: !n,
@@ -39714,7 +39719,7 @@ function Y9(e, t) {
 			return this.frozen == null ? (this.ready && this.playing && this.visible && !document.hidden && (this.t += Math.min(e, .5)), this.t) : this.frozen;
 		}
 	}, i = (0, b.createRoot)(e);
-	i.render(/* @__PURE__ */ (0, Z.jsx)(J9, {
+	i.render(/* @__PURE__ */ (0, Z.jsx)(Y9, {
 		opts: t,
 		api: r
 	}));
@@ -39735,5 +39740,5 @@ function Y9(e, t) {
 	};
 	return window.MathfLanding.last = a, a;
 }
-window.MathfLanding = { mount: Y9 };
-export { Y9 as mountLanding };
+window.MathfLanding = { mount: X9 };
+export { X9 as mountLanding };
