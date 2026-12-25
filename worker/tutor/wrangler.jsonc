@@ -1,0 +1,19 @@
+{
+  // The Mathf5 maths helper server. It lives in its own folder so it deploys as its own Worker
+  // (name: mathf5-tutor) and never touches the website's hosting settings.
+  "name": "mathf5-tutor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  "vars": {
+    // Only these sites may use the helper (comma separated).
+    "ALLOWED_ORIGINS": "https://mathf5.com,https://www.mathf5.com,https://staging-mathf5.kanwalnabeel91.workers.dev",
+    // "workersai" = free Cloudflare AI. Change to "claude" later (needs the ANTHROPIC_API_KEY secret).
+    "PROVIDER": "workersai"
+  },
+  // Free Cloudflare AI.
+  "ai": { "binding": "AI" },
+  // Each visitor can ask at most 8 questions a minute.
+  "ratelimits": [
+    { "name": "RATE", "namespace_id": "4101", "simple": { "limit": 8, "period": 60 } }
+  ]
+}

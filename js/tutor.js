@@ -2,11 +2,15 @@
 
    Where the answers come from:
    - In the claude.ai preview it uses the viewer's own Claude through the page's `sample` capability.
-   - On your own website it needs a small server that holds your API key. Put its address in ENDPOINT
-     (see tutor-worker.js). While ENDPOINT is empty and there is no preview helper, no button is shown. */
+   - On your own website it asks a small server (worker/tutor) that holds the AI settings. Its address is ENDPOINT.
+     While ENDPOINT is empty and there is no preview helper, no button is shown. */
 (() => {
-  const ENDPOINT = '';
-  const MAX_IN = 500, KEEP = 8;
+  const ENDPOINT = 'https://mathf5-tutor.kanwalnabeel91.workers.dev/';
+  const MAX_IN = 500, KEEP = 8, DAILY = 30;
+
+  /* A fair daily number of questions per device, so the free AI allowance lasts for every student. */
+  const used = () => { try { const o = JSON.parse(localStorage.getItem('mathf5.help') || '{}'); return o.d === new Date().toDateString() ? o.n || 0 : 0; } catch (e) { return 0; } };
+  const count = () => { try { localStorage.setItem('mathf5.help', JSON.stringify({ d: new Date().toDateString(), n: used() + 1 })); } catch (e) { } };
 
   /* Keep this in step with PROMPT in tutor-worker.js. */
   const PROMPT = `You are the Mathf5 maths helper, a friendly tutor for school students in Grades 1 to 10 (ages about 6 to 16) who follow the Cambridge Primary, Lower Secondary and IGCSE Core stages. The student is using a lesson or practice page on the Mathf5 website, described below.
@@ -39,7 +43,7 @@ Rules:
 
   const viaServer = async messages => {
     const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context: context(), messages }) });
-    if (!r.ok) throw { code: r.status === 429 ? 'rate_limited' : 'failed' };
+    if (!r.ok) throw { code: r.status === 429 ? 'rate_limited' : r.status === 503 ? 'busy' : 'failed' };
     const j = await r.json(); if (!j || typeof j.text !== 'string') throw { code: 'failed' }; return j.text;
   };
   const viaPreview = async (messages, onText) => {
@@ -66,15 +70,16 @@ Rules:
 
   const send = async raw => {
     const q = String(raw || '').trim().slice(0, MAX_IN); if (!q || busy) return;
+    if (ENDPOINT && used() >= DAILY) { add('me', q); const m = add('bot', 'You have asked a lot of questions today. Take a break, try the practice again, and ask me more tomorrow.'); m.classList.add('err'); input.value = ''; return; }
     busy = true; input.value = ''; add('me', q); history.push({ role: 'user', content: q }); history = history.slice(-KEEP); while (history.length && history[0].role !== 'user') history.shift();
     const bub = add('bot', '…'); bub.classList.add('wait'); panel.setAttribute('aria-busy', 'true');
     try {
       const out = ENDPOINT ? await viaServer(history) : await viaPreview(history, t => { render(bub, t || '…'); log.scrollTop = log.scrollHeight; });
-      render(bub, out || 'Sorry, I could not think of an answer. Try asking it a different way.'); history.push({ role: 'assistant', content: out || '' });
+      render(bub, out || 'Sorry, I could not think of an answer. Try asking it a different way.'); history.push({ role: 'assistant', content: out || '' }); if (ENDPOINT) count();
     } catch (e) {
       history.pop();
       const code = e && e.code;
-      render(bub, code === 'rate_limited' ? 'A lot of questions are coming in. Wait a minute, then ask again.' : code === 'not_granted' ? 'I need your permission to answer. Press Send again and choose Allow.' : 'Sorry, I could not answer just now. Please try again in a moment. The lesson and the hint button still work.');
+      render(bub, code === 'busy' ? 'The helper has answered a lot of questions today and needs a rest. Please try again tomorrow. The lessons and practice still work.' : code === 'rate_limited' ? 'A lot of questions are coming in. Wait a minute, then ask again.' : code === 'not_granted' ? 'I need your permission to answer. Press Send again and choose Allow.' : 'Sorry, I could not answer just now. Please try again in a moment. The lesson and the hint button still work.');
       bub.classList.add('err');
     } finally { busy = false; bub.classList.remove('wait'); panel.removeAttribute('aria-busy'); chips(); log.scrollTop = log.scrollHeight; input.focus(); }
   };
