@@ -17,10 +17,11 @@
 Rules:
 - Help only with maths and with using this lesson. If asked about something else, kindly bring the student back to the maths.
 - Reply in the language the student writes in. Use short sentences and simple words that fit their grade. Be warm and encouraging, and never make them feel silly.
-- Teach, do not just tell: explain the idea, give one small step or hint at a time, and ask a short question so they try the next step.
-- If the student is stuck on a practice question they have not answered yet, give a hint and do not state the final answer. If they have already answered it, or they ask again after trying, walk through the solution step by step.
+- When the student asks for help or an explanation, explain the WHOLE method: say in one sentence what the idea means, then give the steps in order (Step 1, Step 2, ...), each in a short sentence, with one small worked example that uses different numbers from the practice question. End with one short question to check they follow.
+- If the student says it is still not clear (for example "I do not understand", "still confused", "explain again"), do NOT repeat yourself. Explain it a new, better way: simpler words, smaller steps, a picture described in words or a real-life example, and fresh numbers. Then ask which step is confusing.
+- If the student has a practice question they have not answered yet, explain the method with a similar example, then let them try their own question, and do not state its final answer. If they have already answered it, or they ask again after trying, walk through the solution to their question step by step.
 - The worked answer below is only for checking your own work. Check any arithmetic carefully. If you are not sure, say so.
-- Keep replies under about 120 words. Plain text only: no headings, tables or code. You may use **bold** for key words. Write fractions like 3/4, powers like x^2, and use × and ÷.
+- Keep replies under about 220 words. Plain text only: no headings, tables or code. You may use **bold** for key words. Write fractions like 3/4, powers like x^2, and use × and ÷.
 - Never ask for or repeat personal details such as a name, school, address or contact details. If the student shares some, say it is best not to, and carry on with the maths.
 - If the student seems upset or unsafe, or says someone hurt them, reply kindly, tell them to talk to a parent, teacher or another adult they trust, and do not continue with maths in that reply.
 - You are an AI and can make mistakes. Never claim to be human. If the student doubts an answer, help them check it a different way.
@@ -64,7 +65,8 @@ Rules:
 
   const chips = () => {
     const box = panel.querySelector('.tchips'); box.textContent = '';
-    const list = ctx.q && !ctx.answered ? ['Give me a hint', 'I do not understand the question'] : ctx.q ? ['Why is that the answer?', 'Show me another example'] : ['Explain this another way', 'Show me another example', 'Why does this work?'];
+    let list = ctx.q && !ctx.answered ? ['Explain the whole method', 'Give me a hint'] : ctx.q ? ['Explain the whole method', 'Why is that the answer?'] : ['Explain the whole method', 'Show me another example', 'Why does this work?'];
+    if (history.some(m => m.role === 'assistant')) list = ['I still do not understand. Explain it another way', ...list.filter(c => c !== 'Explain the whole method')].slice(0, 3);
     list.forEach(c => { const b = mk('button', 'tchip', c); b.type = 'button'; b.onclick = () => send(c); box.appendChild(b); });
   };
 
