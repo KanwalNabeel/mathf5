@@ -9,7 +9,7 @@ Live address: https://mathf5.com
 - `index.html`, `css/`, `js/` : the website
 - `landing/landing.js` : the built 3D landing scene (generated, do not edit by hand)
 - `src-landing/` : the source of that scene (React, react-three-fiber, ShaderGradient, Motion)
-- `worker/tutor-worker.js` : the small server for the "Ask for help" AI helper (runs on Cloudflare, not on GitHub)
+- `worker/tutor/` : the small server for the "Ask for help" AI helper (runs on Cloudflare, not on GitHub)
 - `worker/contact-worker.js` : the small server behind the contact form (runs on Cloudflare, not on GitHub)
 - `CNAME` : tells GitHub Pages the domain. Add it once mathf5.com is bought and connected; it is not in the repository yet.
 
@@ -38,17 +38,13 @@ Notes:
    - One `CNAME` record, name `www`, value `YOUR-GITHUB-USERNAME.github.io` (no repository name)
 6. Wait for the DNS check in GitHub's Pages settings to pass (it can take up to 24 hours), then tick "Enforce HTTPS".
 
-## Turn on the AI helper
+## The AI helper
 
-The helper cannot work from the website alone, because a website cannot keep an API key secret.
+The helper cannot work from the website alone, so it has its own small server in `worker/tutor/` (a separate Cloudflare Worker named `mathf5-tutor`). It uses Cloudflare's free AI by default and limits each visitor per minute.
 
-1. In the Anthropic Console, create an API key and set a **monthly spending limit** first.
-2. In Cloudflare, create a Worker and paste in `worker/tutor-worker.js`.
-3. In the Worker's Settings, add the secret `ANTHROPIC_API_KEY` and a text variable `ALLOWED_ORIGINS` with the value `https://mathf5.com,https://www.mathf5.com`.
-4. Add a Rate Limiting binding named `RATE` to limit each visitor.
-5. Copy the Worker's address into `ENDPOINT` at the top of `js/tutor.js`, upload the change to GitHub, and test with a few questions.
+To set it up: in Cloudflare, Workers & Pages, create an application from this GitHub repository, name it `mathf5-tutor`, and set the root directory to `worker/tutor`. Its address goes in `ENDPOINT` at the top of `js/tutor.js`.
 
-Until `ENDPOINT` is filled in, the helper button stays hidden on the live site.
+To switch to Claude later: set `PROVIDER` to `claude` in `worker/tutor/wrangler.jsonc`, add the secret `ANTHROPIC_API_KEY` in the Worker's settings (never in this repository), and set a monthly spending limit in the Anthropic Console first.
 
 ## Contact form
 
