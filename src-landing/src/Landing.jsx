@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
 import { PerformanceMonitor } from '@react-three/drei';
 import Scene from './Scene.jsx';
@@ -15,6 +15,18 @@ const PALETTE = {
   dark: { c1: '#06152B', c2: '#0B3F7C', c3: '#2F6FC4', b: 1.0 },
   light: { c1: '#F2FAFE', c2: '#BFE0F4', c3: '#9CCBF0', b: 1.2 },
 };
+/* The gradient library moves its waves by the wall clock, so when the page freezes for half a second while the cube is being
+   prepared, the waves jump ahead and it looks like a flash. This clock adds a small, capped step per frame instead, so a freeze
+   costs one frame of movement and the flow stays smooth. */
+function SteadyClock({ on }) {
+  const scene = useThree(s => s.scene), mat = useRef(null);
+  useFrame((_, dt) => {
+    if (!on) return;
+    if (!mat.current) scene.traverse(o => { if (!mat.current && o.material && o.material.userData && o.material.userData.uTime) mat.current = o.material; });
+    const u = mat.current && mat.current.userData.uTime; if (u) u.value += Math.min(dt, 1 / 30);
+  });
+  return null;
+}
 const letters = t => [...t].map((c, i) => <span className="lt" key={i} style={{ '--i': i }} aria-hidden="true">{c}</span>);
 
 export default function Landing({ opts, api }) {
@@ -60,10 +72,11 @@ export default function Landing({ opts, api }) {
     <div className="land" ref={root} data-cap="0" data-bg="0" data-go="0" data-mode={mode}>
       {gl && <div className="land-bg" aria-hidden="true">
         <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={Math.max(.35, cap.grad * q)} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
-          <ShaderGradient control="props" type="waterPlane" animate={lite ? "off" : "on"} uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
+          <ShaderGradient control="props" type="waterPlane" animate="off" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
             color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
             cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
             rotationX={50} rotationY={0} rotationZ={-60} enableTransition={false} />
+          <SteadyClock on={!lite} />
         </ShaderGradientCanvas>
       </div>}
       {gl && <div className="land-cubes" aria-hidden="true">
