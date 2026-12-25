@@ -69,7 +69,8 @@ export default {
         const out = await r.json();
         text = (out.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
       } else {
-        const out = await env.AI.run(env.MODEL || DEFAULT_MODEL, { messages: [{ role: 'system', content: system }, ...messages], max_tokens: 600, temperature: 0.4 });
+        const out = await env.AI.run(env.MODEL || DEFAULT_MODEL, { messages: [{ role: 'system', content: system }, ...messages], max_completion_tokens: 1200, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } });
+        if (data.debug === true) { const ch = out && out.choices && out.choices[0]; return reply(200, { debug: { keys: Object.keys(out || {}), message: ch && ch.message ? Object.fromEntries(Object.entries(ch.message).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 200) : v])) : null, finish: ch && ch.finish_reason, usage: out && out.usage } }, origin); }
         const c = out && out.choices && out.choices[0] && out.choices[0].message;
         text = (c && typeof c.content === 'string' ? c.content : out && typeof out.response === 'string' ? out.response : '');
       }
