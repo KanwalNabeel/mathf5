@@ -35735,7 +35735,7 @@ var h2 = {
 	return 1 - t * t * Math.abs(Math.cos(e * 7.2));
 };
 function E2({ api: e }) {
-	let { viewport: t, size: n } = Xg(), r = (0, v.useRef)(), i = (0, v.useRef)([]), a = (0, v.useMemo)(() => b2.map((e) => x2.map((t) => new Si({
+	let { viewport: t, size: n, gl: r } = Xg(), i = (0, v.useRef)(), a = (0, v.useRef)([]), o = (0, v.useMemo)(() => b2.map((e) => x2.map((t) => new Si({
 		map: S2(e, t),
 		transparent: !0
 	}))), []);
@@ -35747,7 +35747,7 @@ function E2({ api: e }) {
 			opacity: .5
 		})
 	}), []);
-	let o = (0, v.useMemo)(() => {
+	let s = (0, v.useMemo)(() => {
 		let e = [];
 		for (let t = -1; t <= 1; t++) for (let n = -1; n <= 1; n++) for (let r = -1; r <= 1; r++) e.push([
 			r,
@@ -35756,7 +35756,11 @@ function E2({ api: e }) {
 		]);
 		return e;
 	}, []);
-	return Zg((s, c) => {
+	return (0, v.useEffect)(() => {
+		o.forEach((e) => e.forEach((e) => {
+			e.map && r.initTexture(e.map);
+		}));
+	}, [r, o]), Zg((r, c) => {
 		!e.ready && ++e.fc >= 8 && c < .05 && (e.ready = !0, e.go && e.go());
 		let l = e.tick(c), u = v2(l);
 		e.state = u, e.ui(u, y2(u.gap));
@@ -35772,7 +35776,7 @@ function E2({ api: e }) {
 			let t = p / n.height, r = Math.max(110, n.height - e.reserve - 76);
 			x = Math.min(h * .78, r * t * .86), S = p * .5 - (e.reserve + 54 + r / 2) * t;
 		}
-		let C = u.back, [w, T] = u.gap, E = Math.max(+!d, 1 + ((w + T) / 2 - 1) * .8), D = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? h * (f ? .23 : .21) : h * .06))), O = a2(y, b, D), k = a2(x, O, C) / 4.6 / E, A = d ? h * (f ? .245 : .225) : h * (f ? .15 : .03), j = d ? f ? p * .1 : -p * .02 : S, ee = d ? a2(0, -p * .24, D) : _, te = d ? 76 * (p / n.height) * (1 - C) : 0, M = u.name === "land" ? 1 - T2(u.drop) : 0, N = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, ne = r.current;
+		let C = u.back, [w, T] = u.gap, E = Math.max(+!d, 1 + ((w + T) / 2 - 1) * .8), D = e.bx === void 0 ? 0 : Math.max(0, Math.min(1, -e.bx / (d ? h * (f ? .23 : .21) : h * .06))), O = a2(y, b, D), k = a2(x, O, C) / 4.6 / E, A = d ? h * (f ? .245 : .225) : h * (f ? .15 : .03), j = d ? f ? p * .1 : -p * .02 : S, ee = d ? a2(0, -p * .24, D) : _, te = d ? 76 * (p / n.height) * (1 - C) : 0, M = u.name === "land" ? 1 - T2(u.drop) : 0, N = u.name === "land" ? (1 - Math.min(1, u.drop)) ** 2 : 0, ne = i.current;
 		if (!ne) return;
 		let re = [
 			-1,
@@ -35787,20 +35791,20 @@ function E2({ api: e }) {
 		let ae = 1 + u.hop * .05;
 		ne.scale.setScalar(k * ae), ne.rotation.set(.5, vn.degToRad(u.spin + N * 220), 0);
 		for (let e = 0; e < 27; e++) {
-			let [t, n, r] = o[e], a = i.current[e];
-			a && a.position.set(t * w * C2, n * T * C2, r * w * C2);
+			let [t, n, r] = s[e], i = a.current[e];
+			i && i.position.set(t * w * C2, n * T * C2, r * w * C2);
 		}
 		let oe = a2(1, .62, C) * (u.name === "land" ? Math.min(1, u.drop * 3) : 1);
-		a.forEach((e) => e.forEach((e) => {
+		o.forEach((e) => e.forEach((e) => {
 			e.opacity = oe;
 		}));
 	}), /* @__PURE__ */ (0, Z.jsx)("group", {
-		ref: r,
-		children: o.map(([e, t, n], r) => /* @__PURE__ */ (0, Z.jsx)("mesh", {
+		ref: i,
+		children: s.map(([e, t, n], r) => /* @__PURE__ */ (0, Z.jsx)("mesh", {
 			ref: (e) => {
-				i.current[r] = e;
+				a.current[r] = e;
 			},
-			material: a[t + 1],
+			material: o[t + 1],
 			scale: w2,
 			children: /* @__PURE__ */ (0, Z.jsx)("boxGeometry", { args: [
 				1,
@@ -39584,7 +39588,7 @@ function J9({ opts: e, api: t }) {
 						position: "absolute",
 						inset: 0
 					},
-					pixelDensity: Math.max(.35, c.grad * u),
+					pixelDensity: c.grad,
 					fov: 45,
 					lazyLoad: !1,
 					powerPreference: "low-power",

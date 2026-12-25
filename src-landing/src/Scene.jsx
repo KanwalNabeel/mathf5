@@ -19,11 +19,14 @@ const P = 1.04, SIZE = .94;
 const bounce = u => { const x = 1 - u; return 1 - x * x * Math.abs(Math.cos(u * 7.2)); };
 
 export default function Scene({ api }) {
-  const { viewport, size } = useThree();
+  const { viewport, size, gl } = useThree();
   const group = useRef(), meshes = useRef([]);
   const mats = useMemo(() => LAYER.map(c => FACE.map(f => new THREE.MeshBasicMaterial({ map: tile(c, f), transparent: true }))), []);
   const edge = useMemo(() => ({ geo: new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), mat: new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5 }) }), []);
   const cells = useMemo(() => { const a = []; for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) a.push([x, y, z]); return a; }, []);
+
+  /* upload every face texture now, in the first frame, instead of the moment each face first turns into view (those uploads were the freezes at 2 and 5 seconds) */
+  useEffect(() => { mats.forEach(set => set.forEach(m => { if (m.map) gl.initTexture(m.map); })); }, [gl, mats]);
 
   let frame = 0;
   useFrame((_, dt) => {

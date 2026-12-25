@@ -71,7 +71,7 @@ export default function Landing({ opts, api }) {
   return (
     <div className="land" ref={root} data-cap="0" data-bg="0" data-go="0" data-mode={mode}>
       {gl && <div className="land-bg" aria-hidden="true">
-        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={Math.max(.35, cap.grad * q)} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
+        <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={cap.grad} fov={45} lazyLoad={false} powerPreference="low-power" pointerEvents="none">
           <ShaderGradient control="props" type="waterPlane" animate="off" uSpeed={0.14} uStrength={1.7} uDensity={1.2} uFrequency={5.5}
             color1={pal.c1} color2={pal.c2} color3={pal.c3} grain="off" lightType="3d" brightness={pal.b} reflection={0.1}
             cAzimuthAngle={180} cPolarAngle={90} cDistance={2.8} cameraZoom={9.1} positionX={0} positionY={0} positionZ={0}
