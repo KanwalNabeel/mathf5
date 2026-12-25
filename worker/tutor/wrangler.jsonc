@@ -10,6 +10,8 @@
     // "workersai" = free Cloudflare AI. Change to "claude" later (needs the ANTHROPIC_API_KEY secret).
     "PROVIDER": "workersai"
   },
+  // Needed by "wrangler preview" (test builds for branches that are not live).
+  "previews": {},
   // Free Cloudflare AI.
   "ai": { "binding": "AI" },
   // Each visitor can ask at most 8 questions a minute.
