@@ -2,21 +2,26 @@
 
    Where the answers come from:
    - In the claude.ai preview it uses the viewer's own Claude through the page's `sample` capability.
-   - On your own website it needs a small server that holds your API key. Put its address in ENDPOINT
-     (see tutor-worker.js). While ENDPOINT is empty and there is no preview helper, no button is shown. */
+   - On your own website it asks a small server (worker/tutor) that holds the AI settings. Its address is ENDPOINT.
+     While ENDPOINT is empty and there is no preview helper, no button is shown. */
 (() => {
-  const ENDPOINT = '';
-  const MAX_IN = 500, KEEP = 8;
+  const ENDPOINT = 'https://mathf5-tutor.kanwalnabeel91.workers.dev/';
+  const MAX_IN = 500, KEEP = 8, DAILY = 30;
+
+  /* A fair daily number of questions per device, so the free AI allowance lasts for every student. */
+  const used = () => { try { const o = JSON.parse(localStorage.getItem('mathf5.help') || '{}'); return o.d === new Date().toDateString() ? o.n || 0 : 0; } catch (e) { return 0; } };
+  const count = () => { try { localStorage.setItem('mathf5.help', JSON.stringify({ d: new Date().toDateString(), n: used() + 1 })); } catch (e) { } };
 
   /* Keep this in step with PROMPT in tutor-worker.js. */
   const PROMPT = `You are the Mathf5 maths helper, a friendly tutor for school students in Grades 1 to 10 (ages about 6 to 16) who follow the Cambridge Primary, Lower Secondary and IGCSE Core stages. The student is using a lesson or practice page on the Mathf5 website, described below.
 Rules:
 - Help only with maths and with using this lesson. If asked about something else, kindly bring the student back to the maths.
 - Reply in the language the student writes in. Use short sentences and simple words that fit their grade. Be warm and encouraging, and never make them feel silly.
-- Teach, do not just tell: explain the idea, give one small step or hint at a time, and ask a short question so they try the next step.
-- If the student is stuck on a practice question they have not answered yet, give a hint and do not state the final answer. If they have already answered it, or they ask again after trying, walk through the solution step by step.
+- When the student asks for help or an explanation, explain the WHOLE method: say in one sentence what the idea means, then give the steps in order (Step 1, Step 2, ...), each in a short sentence, with one small worked example that uses different numbers from the practice question. End with one short question to check they follow.
+- If the student says it is still not clear (for example "I do not understand", "still confused", "explain again"), do NOT repeat yourself. Explain it a new, better way: simpler words, smaller steps, a picture described in words or a real-life example, and fresh numbers. Then ask which step is confusing.
+- If the student has a practice question they have not answered yet, explain the method with a similar example, then let them try their own question, and do not state its final answer. If they have already answered it, or they ask again after trying, walk through the solution to their question step by step.
 - The worked answer below is only for checking your own work. Check any arithmetic carefully. If you are not sure, say so.
-- Keep replies under about 120 words. Plain text only: no headings, tables or code. You may use **bold** for key words. Write fractions like 3/4, powers like x^2, and use × and ÷.
+- Keep replies under about 220 words. Plain text only: no headings, tables or code. You may use **bold** for key words. Write fractions like 3/4, powers like x^2, and use × and ÷.
 - Never ask for or repeat personal details such as a name, school, address or contact details. If the student shares some, say it is best not to, and carry on with the maths.
 - If the student seems upset or unsafe, or says someone hurt them, reply kindly, tell them to talk to a parent, teacher or another adult they trust, and do not continue with maths in that reply.
 - You are an AI and can make mistakes. Never claim to be human. If the student doubts an answer, help them check it a different way.
@@ -39,7 +44,7 @@ Rules:
 
   const viaServer = async messages => {
     const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context: context(), messages }) });
-    if (!r.ok) throw { code: r.status === 429 ? 'rate_limited' : 'failed' };
+    if (!r.ok) throw { code: r.status === 429 ? 'rate_limited' : r.status === 503 ? 'busy' : 'failed' };
     const j = await r.json(); if (!j || typeof j.text !== 'string') throw { code: 'failed' }; return j.text;
   };
   const viaPreview = async (messages, onText) => {
@@ -60,21 +65,23 @@ Rules:
 
   const chips = () => {
     const box = panel.querySelector('.tchips'); box.textContent = '';
-    const list = ctx.q && !ctx.answered ? ['Give me a hint', 'I do not understand the question'] : ctx.q ? ['Why is that the answer?', 'Show me another example'] : ['Explain this another way', 'Show me another example', 'Why does this work?'];
+    let list = ctx.q && !ctx.answered ? ['Explain the whole method', 'Give me a hint'] : ctx.q ? ['Explain the whole method', 'Why is that the answer?'] : ['Explain the whole method', 'Show me another example', 'Why does this work?'];
+    if (history.some(m => m.role === 'assistant')) list = ['I still do not understand. Explain it another way', ...list.filter(c => c !== 'Explain the whole method')].slice(0, 3);
     list.forEach(c => { const b = mk('button', 'tchip', c); b.type = 'button'; b.onclick = () => send(c); box.appendChild(b); });
   };
 
   const send = async raw => {
     const q = String(raw || '').trim().slice(0, MAX_IN); if (!q || busy) return;
+    if (ENDPOINT && used() >= DAILY) { add('me', q); const m = add('bot', 'You have asked a lot of questions today. Take a break, try the practice again, and ask me more tomorrow.'); m.classList.add('err'); input.value = ''; return; }
     busy = true; input.value = ''; add('me', q); history.push({ role: 'user', content: q }); history = history.slice(-KEEP); while (history.length && history[0].role !== 'user') history.shift();
     const bub = add('bot', '…'); bub.classList.add('wait'); panel.setAttribute('aria-busy', 'true');
     try {
       const out = ENDPOINT ? await viaServer(history) : await viaPreview(history, t => { render(bub, t || '…'); log.scrollTop = log.scrollHeight; });
-      render(bub, out || 'Sorry, I could not think of an answer. Try asking it a different way.'); history.push({ role: 'assistant', content: out || '' });
+      render(bub, out || 'Sorry, I could not think of an answer. Try asking it a different way.'); history.push({ role: 'assistant', content: out || '' }); if (ENDPOINT) count();
     } catch (e) {
       history.pop();
       const code = e && e.code;
-      render(bub, code === 'rate_limited' ? 'A lot of questions are coming in. Wait a minute, then ask again.' : code === 'not_granted' ? 'I need your permission to answer. Press Send again and choose Allow.' : 'Sorry, I could not answer just now. Please try again in a moment. The lesson and the hint button still work.');
+      render(bub, code === 'busy' ? 'The helper has answered a lot of questions today and needs a rest. Please try again tomorrow. The lessons and practice still work.' : code === 'rate_limited' ? 'A lot of questions are coming in. Wait a minute, then ask again.' : code === 'not_granted' ? 'I need your permission to answer. Press Send again and choose Allow.' : 'Sorry, I could not answer just now. Please try again in a moment. The lesson and the hint button still work.');
       bub.classList.add('err');
     } finally { busy = false; bub.classList.remove('wait'); panel.removeAttribute('aria-busy'); chips(); log.scrollTop = log.scrollHeight; input.focus(); }
   };
