@@ -318,5 +318,14 @@
     else if ((m = h.match(/^contact-us(?:-(mistake)-(.+))?$/))) { const t = m && M.topics[m[2]]; about(t ? { kind: 'mistake', topic: `${t.title} (Grade ${t.grade})` } : undefined); if (innerWidth <= 760) $('#contact-us').scrollIntoView(); if (t) $('#c-msg').focus({ preventScroll: true }); }
     else home();
   };
-  addEventListener('hashchange', route); route();
+  /* Keep the address tidy: the home page is just "/", never "/#". */
+  const tidy = () => { if (location.href.endsWith('#')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } } };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a.brand');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    if (location.hash) { history.pushState(null, '', location.pathname + location.search); route(); }
+    scrollTo(0, 0);
+  });
+  addEventListener('hashchange', () => { tidy(); route(); }); tidy(); route();
 })();
